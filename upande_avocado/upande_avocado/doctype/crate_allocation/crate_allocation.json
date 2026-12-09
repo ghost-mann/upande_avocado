@@ -1,0 +1,129 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "format:CALLOC-{#####}",
+ "creation": "2026-05-11 02:31:59.494165",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "crate_id",
+  "team_id",
+  "harvestor",
+  "block_ref",
+  "batch_id_ref",
+  "status",
+  "allocated_at",
+  "released_by",
+  "released_at",
+  "truck",
+  "truck_load",
+  "loaded_by"
+ ],
+ "fields": [
+  {
+   "fieldname": "crate_id",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Crate",
+   "options": "Crate",
+   "reqd": 1
+  },
+  {
+   "fieldname": "team_id",
+   "fieldtype": "Link",
+   "label": "Team",
+   "options": "Harvest Team"
+  },
+  {
+   "fieldname": "harvestor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Harvestor",
+   "options": "Employee"
+  },
+  {
+   "description": "Denormalised block value for filter perf",
+   "fieldname": "block_ref",
+   "fieldtype": "Data",
+   "label": "Block (ref)"
+  },
+  {
+   "fieldname": "batch_id_ref",
+   "fieldtype": "Link",
+   "label": "Batch (ref)",
+   "options": "Harvest Delivery Note"
+  },
+  {
+   "default": "In Field",
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Status",
+   "options": "In Field\nFilling\nFull\nReady for Collection\nReleased\nIn Transit\nReceived\nReturned"
+  },
+  {
+   "fieldname": "allocated_at",
+   "fieldtype": "Datetime",
+   "label": "Allocated At"
+  },
+  {
+   "fieldname": "released_by",
+   "fieldtype": "Link",
+   "label": "Released By",
+   "options": "Employee"
+  },
+  {
+   "fieldname": "released_at",
+   "fieldtype": "Datetime",
+   "label": "Released At"
+  },
+  {
+   "fieldname": "truck",
+   "fieldtype": "Link",
+   "label": "Truck",
+   "options": "Vehicle"
+  },
+  {
+   "fieldname": "truck_load",
+   "fieldtype": "Link",
+   "label": "Truck Load",
+   "options": "Avocado Truck Load"
+  },
+  {
+   "fieldname": "loaded_by",
+   "fieldtype": "Link",
+   "label": "Loaded By",
+   "options": "User"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-05-11 02:31:59.494165",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Crate Allocation",
+ "naming_rule": "Expression (old style)",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

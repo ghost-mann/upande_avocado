@@ -1,0 +1,68 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-05-10 22:35:16.281271",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "delivery_note",
+  "harvest_delivery_note",
+  "crate_count",
+  "primary_block",
+  "block_breakdown_json"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "delivery_note",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Delivery Note",
+   "reqd": 1
+  },
+  {
+   "columns": 3,
+   "fieldname": "harvest_delivery_note",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Harvest Delivery Note",
+   "options": "Harvest Delivery Note"
+  },
+  {
+   "columns": 1,
+   "fieldname": "crate_count",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Crates"
+  },
+  {
+   "columns": 2,
+   "fieldname": "primary_block",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Block"
+  },
+  {
+   "columns": 4,
+   "fieldname": "block_breakdown_json",
+   "fieldtype": "Long Text",
+   "label": "Block Breakdown (JSON)"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-05-10 22:35:16.281271",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Avocado Consolidated DN Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}

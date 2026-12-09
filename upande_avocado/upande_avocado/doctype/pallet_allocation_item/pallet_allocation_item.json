@@ -1,0 +1,96 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "creation": "2026-05-17 19:42:23.094706",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "pallet",
+  "warehouse",
+  "count_size",
+  "cartons",
+  "net_weight_kg",
+  "packing_code",
+  "selected"
+ ],
+ "fields": [
+  {
+   "columns": 2,
+   "fieldname": "pallet",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Pallet",
+   "options": "Pallet Record",
+   "reqd": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "pallet.cold_room",
+   "fieldname": "warehouse",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Warehouse",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "pallet.size",
+   "fieldname": "count_size",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Size",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "pallet.box_count",
+   "fieldname": "cartons",
+   "fieldtype": "Int",
+   "in_list_view": 1,
+   "label": "Box Count",
+   "read_only": 1
+  },
+  {
+   "columns": 1,
+   "fetch_from": "pallet.net_weight_kg",
+   "fieldname": "net_weight_kg",
+   "fieldtype": "Float",
+   "in_list_view": 1,
+   "label": "Net (kg)",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "fetch_from": "pallet.grn_number",
+   "fieldname": "packing_code",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Packing Code / GRN",
+   "read_only": 1
+  },
+  {
+   "columns": 2,
+   "default": "0",
+   "fieldname": "selected",
+   "fieldtype": "Check",
+   "in_list_view": 1,
+   "label": "Pick"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "istable": 1,
+ "links": [],
+ "modified": "2026-05-17 20:32:07.624847",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Pallet Allocation Item",
+ "owner": "Administrator",
+ "permissions": [],
+ "row_format": "Dynamic",
+ "rows_threshold_for_grid_search": 20,
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": []
+}
