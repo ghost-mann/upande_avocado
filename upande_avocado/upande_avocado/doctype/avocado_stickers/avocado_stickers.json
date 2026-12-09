@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:STICKER-{YYYY}-{#####}",
+ "autoname": "STICKER-.YYYY.-.#######",
  "creation": "2026-05-10 23:06:51.778870",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -48,7 +48,7 @@
    "fieldtype": "Column Break"
   },
   {
-   "description": "Override default prefix. Defaults: Crate=&lt;FARM-ABBR&gt;-CR or CR \u00b7 Pallet=PAL \u00b7 Bay=BAY \u00b7 Box=BOX-&lt;kg&gt;.",
+   "description": "Override default prefix. Defaults: Crate=&lt;FARM-ABBR&gt;-CR or CR · Pallet=PAL · Bay=BAY · Box=BOX-&lt;kg&gt;.",
    "fieldname": "prefix",
    "fieldtype": "Data",
    "label": "Prefix (optional)"
@@ -139,7 +139,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-05-10 23:06:51.778870",
+ "modified": "2026-12-09 18:48:40.110586",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Avocado Stickers",

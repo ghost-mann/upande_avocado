@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:CALLOC-{#####}",
+ "autoname": "CALLOC-.#######",
  "creation": "2026-05-11 02:31:59.494165",
  "default_view": "List",
  "doctype": "DocType",
@@ -101,7 +101,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-05-11 02:31:59.494165",
+ "modified": "2026-12-09 18:48:40.110586",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Crate Allocation",

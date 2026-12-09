@@ -1,7 +1,7 @@
 {
  "actions": [],
  "allow_rename": 1,
- "autoname": "format:ATL-{#####}",
+ "autoname": "ATL-.#######",
  "creation": "2026-05-10 22:41:16.853891",
  "doctype": "DocType",
  "editable_grid": 1,
@@ -94,7 +94,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-05-10 22:41:16.853891",
+ "modified": "2026-12-09 18:48:40.110586",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Avocado Truck Load",
