@@ -2,13 +2,15 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 
 @frappe.whitelist()
 def get_size_demand():
     try:
-        sizes = ["16s", "18s", "20s", "24s", "28s", "36s"]
         result = []
-        for size in sizes:
+        for z in get_settings().sizes:
+            size = z["size"]
             total_result = frappe.db.sql(
                 "SELECT SUM(net_weight_kg) FROM `tabPallet Record` WHERE size=%s AND status='Closed'",
                 size
@@ -16,11 +18,12 @@ def get_size_demand():
             available_kg = float(total_result[0][0] or 0)
             assigned_line = frappe.db.get_value(
                 "Packing Line",
-                {"current_size": size, "status": "Active"},
+                {"current_size": ["in", [size, z["label"]]], "status": "Active"},
                 "line_name"
             )
             result.append({
                 "size": size,
+                "label": z["label"],
                 "available_kg": round(available_kg, 2),
                 "assigned_line": assigned_line or None
             })

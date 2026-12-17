@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 
 @frappe.whitelist()
 def get_packing_context():
@@ -22,14 +24,14 @@ def get_packing_context():
                 frappe.response.http_status_code = 404
                 frappe.response["message"] = {"error": "Line not found"}
             else:
-                sizes = ["16s", "18s", "20s", "24s", "28s", "36s"]
                 demand = []
-                for size in sizes:
+                for z in get_settings().sizes:
+                    size = z["size"]
                     res = frappe.db.sql(
                         "SELECT SUM(net_weight_kg) FROM `tabPallet Record` WHERE size=%s AND status='Closed'",
                         size
                     )
-                    demand.append({"size": size, "available_kg": round(float(res[0][0] or 0), 2)})
+                    demand.append({"size": size, "label": z["label"], "available_kg": round(float(res[0][0] or 0), 2)})
                 frappe.response["message"] = {
                     "line_id": line_id,
                     "line_name": line.line_name,

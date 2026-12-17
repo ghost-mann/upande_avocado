@@ -2,6 +2,27 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
+
+def size_list():
+    """Active count sizes from Avocado Post Harvest Settings."""
+    return get_settings().sizes
+
+
+def cold_room_cards():
+    """Cold rooms from the settings; capacity = the setting, else the sum of the room's bays."""
+    st = get_settings()
+    out = []
+    for cr in st.cold_rooms:
+        bays = frappe.get_all("Bay", filters={"cold_room": cr.warehouse}, fields=["name", "max_pallets"])
+        max_p = cr.capacity or sum(int(b.max_pallets or 0) for b in bays)
+        stored = frappe.db.count("Pallet Record", {"cold_room": cr.warehouse, "status": "In Storage"})
+        pct = round(float(stored) / float(max_p) * 100.0, 1) if max_p else 0.0
+        out.append({"name": cr.warehouse, "room_name": cr.label, "stored": stored, "bays": len(bays), "max": max_p,
+            "capacity_pct": pct, "warn": bool(max_p and pct >= st.cold_room_warn_pct)})
+    return out
+
 from upande_avocado.api._compat import get_all_if_exists
 
 
@@ -207,41 +228,17 @@ def dashboard():
         for l in lines:
             line_cards.append({"name": l.name, "line_name": l.line_name, "status": l.status, "current_size": l.current_size or "", "current_grn": l.current_grn or "", "packed_kg": round(float(l.packed_kg or 0), 2), "assigned_at": str(l.assigned_at) if l.assigned_at else ""})
 
-        cold_rooms = []
-        cr_warehouses = frappe.get_all(
-            "Warehouse",
-            filters={"warehouse_type": "Cold Room"},
-            fields=["name", "warehouse_name"],
-            order_by="warehouse_name asc"
-        )
-        for cr in cr_warehouses:
-            bays = frappe.get_all("Bay", filters={"cold_room": cr.name}, fields=["name", "max_pallets"])
-            bay_count = len(bays)
-            max_p = 0
-            for bay in bays:
-                max_p = max_p + int(bay.max_pallets or 0)
-            stored = frappe.db.count("Pallet Record", {"cold_room": cr.name, "status": "In Storage"})
-            pct = 0.0
-            if max_p > 0:
-                pct = round(float(stored) / float(max_p) * 100.0, 1)
-            cold_rooms.append({
-                "name": cr.name,
-                "room_name": cr.warehouse_name or cr.name,
-                "stored": stored,
-                "bays": bay_count,
-                "max": max_p,
-                "capacity_pct": pct
-            })
+        cold_rooms = cold_room_cards()
 
-        sizes = ["16s", "18s", "20s", "24s", "28s", "36s"]
         size_stock = []
-        for sz in sizes:
+        for z in size_list():
+            sz = z["size"]
             rows = frappe.db.sql("SELECT COUNT(*), SUM(net_weight_kg), SUM(box_count) FROM `tabPallet Record` WHERE size=%s AND status='In Storage'", sz)
             pallets = int((rows[0][0] if rows else 0) or 0)
             kg = float((rows[0][1] if rows else 0) or 0)
             boxes_v = int((rows[0][2] if rows else 0) or 0)
-            assigned_line = frappe.db.get_value("Packing Line", {"current_size": sz, "status": "Active"}, "line_name") or ""
-            size_stock.append({"size": sz, "pallets": pallets, "kg": round(kg, 2), "boxes": boxes_v, "assigned_line": assigned_line})
+            assigned_line = frappe.db.get_value("Packing Line", {"current_size": ["in", [sz, z["label"]]], "status": "Active"}, "line_name") or ""
+            size_stock.append({"size": sz, "label": z["label"], "pallets": pallets, "kg": round(kg, 2), "boxes": boxes_v, "assigned_line": assigned_line})
 
         invoices = frappe.get_all("Avocado Sales Invoice", fields=["name", "invoice_no", "consignee", "truck", "size", "pallet_count", "total_boxes", "total_weight_kg", "status", "created_at"], order_by="created_at desc", limit_page_length=50)
         orders_due = []

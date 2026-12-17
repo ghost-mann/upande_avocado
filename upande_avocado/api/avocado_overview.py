@@ -1,6 +1,29 @@
 """Ported from Server Script 'Avocado Data' (v15 kaitet-group, modified 2026-09-01)."""
 
+import re
+
 import frappe
+
+from upande_avocado.stock.settings import get_settings
+
+
+def planting_year(block_name, rules):
+    """Planting year of a block from the settings' rules (Cold rooms & harvest tab).
+
+    Prefixes like DAIRY and MIMA are reused across plantings, so a rule can start at a block
+    number: the matching rule with the highest From block number that fits wins.
+    """
+    name = re.sub(r" - [A-Z0-9]+$", "", (block_name or "").strip().upper())
+    prefix = name.split(" BLK ")[0] if " BLK " in name else name
+    num = 0
+    if " BLK " in name:
+        m = re.match(r"(\d+)", name.split(" BLK ")[1])
+        num = int(m.group(1)) if m else 0
+    best = None
+    for r in rules:
+        if r.prefix == prefix and num >= r.from_block_no and (best is None or r.from_block_no > best.from_block_no):
+            best = r
+    return best.year if best else "unclassified"
 
 
 @frappe.whitelist()
@@ -703,6 +726,7 @@ def avocado_overview():
             act_map[a["block"]] = a["crates"]
 
         blocks_out = []
+        _planting_rules = get_settings().planting_years
         era_agg = {}
         era_prefixes = {}
         tot_est = 0.0
@@ -726,28 +750,7 @@ def avocado_overview():
             # folded into "2023" (a real bug that existed here before the 2nd
             # Harvest introduced those blocks).
             prefix = bname.split(" BLK ")[0] if " BLK " in bname else bname
-            blk_num = 0
-            if " BLK " in bname:
-                numstr = bname.split(" BLK ")[1].split(" ")[0]
-                try:
-                    blk_num = int(numstr)
-                except Exception:
-                    blk_num = 0
-
-            if prefix == "BLOCK":
-                ek = "2018"
-            elif prefix in ("BONDENI", "WESA", "KINYORO"):
-                ek = "2022"
-            elif prefix == "AIRSTRIP":
-                ek = "2024"
-            elif prefix == "DAIRY":
-                ek = "2024" if blk_num >= 5 else "2023"
-            elif prefix == "MIMA":
-                ek = "2024" if blk_num >= 9 else "2023"
-            elif prefix in ("MLIMA", "MUHAMMED"):
-                ek = "2023"
-            else:
-                ek = "unclassified"
+            ek = planting_year(bname, _planting_rules)
 
             tot_est = tot_est + est_kg
             tot_act = tot_act + act_kg

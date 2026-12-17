@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 
 @frappe.whitelist()
 def preview_next_sticker_id():
@@ -12,10 +14,11 @@ def preview_next_sticker_id():
         cold_room = (args.get("cold_room") or "").strip()
         prefix = (args.get("prefix") or "").strip()
 
+        pre = get_settings().prefixes
         tables = {
-            "crate": {"table": "tabCrate", "idf": "crate_id", "pad": 5, "default_prefix": "CR"},
-            "bay": {"table": "tabBay", "idf": "bay_id", "pad": 4, "default_prefix": "BAY"},
-            "pallet": {"table": "tabPallet Record", "idf": "pallet_id", "pad": 5, "default_prefix": "PAL"},
+            "crate": {"table": "tabCrate", "idf": "crate_id", "pad": pre["crate"][1], "default_prefix": pre["crate"][0]},
+            "bay": {"table": "tabBay", "idf": "bay_id", "pad": pre["bay"][1], "default_prefix": pre["bay"][0]},
+            "pallet": {"table": "tabPallet Record", "idf": "pallet_id", "pad": pre["pallet"][1], "default_prefix": pre["pallet"][0]},
         }
         if sticker_type not in tables:
             frappe.response.http_status_code = 400
@@ -25,7 +28,7 @@ def preview_next_sticker_id():
             if not prefix:
                 if sticker_type == "crate" and farm:
                     abbr = frappe.db.get_value("Farm", farm, "abbreviation") or farm
-                    prefix = str(abbr).upper() + "-CR"
+                    prefix = str(abbr).upper() + "-" + t["default_prefix"]
                 else:
                     prefix = t["default_prefix"]
             prefix = prefix.strip().upper()
