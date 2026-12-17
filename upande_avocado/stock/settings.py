@@ -17,4 +17,5 @@ def get_settings():
 		reject_warehouse=s.reject_warehouse,
 		auto_close_idle_hours=int(s.auto_close_idle_hours or 48),
 		shrinkage_account=s.shrinkage_account,
+		cost_center=s.cost_center,
 	)

@@ -75,6 +75,11 @@ def ensure_setup():
 		settings.auto_close_idle_hours = 48
 	if not settings.shrinkage_account:
 		settings.shrinkage_account = frappe.db.get_value("Company", COMPANY, "stock_adjustment_account")
+	if not settings.cost_center:
+		abbr_cc = f"Avocado Packhouse - {abbr}"
+		settings.cost_center = abbr_cc if frappe.db.exists("Cost Center", abbr_cc) else frappe.db.get_value(
+			"Company", COMPANY, "cost_center"
+		)
 	settings.flags.ignore_permissions = True
 	settings.save()
 	_ensure_custom_fields()

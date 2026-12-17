@@ -2,11 +2,13 @@
 
 import frappe
 
+from upande_avocado.api._compat import payload
+
 
 @frappe.whitelist()
 def accept_estimated_batch_weight():
     try:
-        data = frappe.request.get_json() or {}
+        data = payload()
         batch_id = str(data.get("batch_id") or "").strip()
         grn = str(data.get("grn") or "").strip()
         if not batch_id:
@@ -27,7 +29,7 @@ def accept_estimated_batch_weight():
             else:
                 already = frappe.get_all(
                     "Weight Record",
-                    filters={"batch_id": batch_id, "record_type": "Incoming"},
+                    filters={"harvest_delivery_note": batch_id, "record_type": "Incoming"},
                     fields=["reference_id"]
                 )
                 already_set = set()
@@ -42,7 +44,7 @@ def accept_estimated_batch_weight():
                     if not cid or cid in already_set:
                         continue
                     doc = frappe.new_doc("Weight Record")
-                    doc.batch_id = batch_id
+                    doc.harvest_delivery_note = batch_id
                     doc.grn_number = grn
                     doc.record_type = "Incoming"
                     doc.reference_id = cid
@@ -53,16 +55,16 @@ def accept_estimated_batch_weight():
                     doc.insert(ignore_permissions=True)
                     inserted = inserted + 1
                 total_result = frappe.db.sql(
-                    "SELECT SUM(weight_kg) FROM `tabWeight Record` WHERE batch_id=%s AND record_type='Incoming'",
+                    "SELECT SUM(weight_kg) FROM `tabWeight Record` WHERE harvest_delivery_note=%s AND record_type='Incoming'",
                     (batch_id,)
                 )
                 total = float(total_result[0][0] or 0)
                 count_result = frappe.db.sql(
-                    "SELECT COUNT(*) FROM `tabWeight Record` WHERE batch_id=%s AND record_type='Incoming'",
+                    "SELECT COUNT(*) FROM `tabWeight Record` WHERE harvest_delivery_note=%s AND record_type='Incoming'",
                     (batch_id,)
                 )
                 count = int(count_result[0][0] or 0)
-                frappe.db.set_value("Harvest Batch", batch_id, "total_incoming_kg", total)
+                frappe.db.set_value("Harvest Delivery Note", batch_id, "total_incoming_kg", total)
                 frappe.db.commit()
                 frappe.response["message"] = {
                     "batch_id": batch_id,

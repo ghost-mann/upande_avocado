@@ -57,7 +57,7 @@ def record_crate_weight():
                 alloc = alloc_rows[0]
                 existing = frappe.db.get_value(
                     "Weight Record",
-                    {"batch_id": batch_id, "record_type": "Incoming", "reference_id": crate_id},
+                    {"harvest_delivery_note": batch_id, "record_type": "Incoming", "reference_id": crate_id},
                     ["name", "weight_kg", "recorded_at"],
                     as_dict=True
                 )
@@ -71,7 +71,7 @@ def record_crate_weight():
                 else:
                     emp_code = frappe.db.get_value("Employee", {"user_id": frappe.session.user}, "name") or ""
                     doc = frappe.new_doc("Weight Record")
-                    doc.batch_id = batch_id
+                    doc.harvest_delivery_note = batch_id
                     doc.grn_number = grn
                     doc.record_type = "Incoming"
                     doc.reference_id = crate_id
@@ -81,16 +81,16 @@ def record_crate_weight():
                     doc.recorded_at = frappe.utils.now_datetime()
                     doc.insert(ignore_permissions=True)
                     total_result = frappe.db.sql(
-                        "SELECT SUM(weight_kg) FROM `tabWeight Record` WHERE batch_id=%s AND record_type='Incoming'",
+                        "SELECT SUM(weight_kg) FROM `tabWeight Record` WHERE harvest_delivery_note=%s AND record_type='Incoming'",
                         batch_id
                     )
                     total = float(total_result[0][0] or 0)
                     count_result = frappe.db.sql(
-                        "SELECT COUNT(*) FROM `tabWeight Record` WHERE batch_id=%s AND record_type='Incoming'",
+                        "SELECT COUNT(*) FROM `tabWeight Record` WHERE harvest_delivery_note=%s AND record_type='Incoming'",
                         batch_id
                     )
                     count = int(count_result[0][0] or 0)
-                    frappe.db.set_value("Harvest Batch", batch_id, "total_incoming_kg", total)
+                    frappe.db.set_value("Harvest Delivery Note", batch_id, "total_incoming_kg", total)
                     frappe.db.commit()
                     frappe.response["message"] = {
                         "record_id": doc.name,

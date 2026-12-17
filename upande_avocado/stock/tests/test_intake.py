@@ -34,7 +34,8 @@ class TestAvocadoIntake(IntegrationTestCase):
 		add_weight(hdns[0], grn, 10)
 		second = post_intake_receipt(grn)
 		self.assertNotEqual(first, second)
-		self.assertEqual(frappe.db.get_value("Stock Entry", first, "docstatus"), 2)
+		self.assertEqual(frappe.get_doc("Stock Entry", second).items[0].qty, 10)  # only the difference
+		self.assertEqual(frappe.db.get_value("Stock Entry", first, "docstatus"), 1)
 		self.assertEqual(field_balance(grn), 67)
 
 	def test_crate_weight_endpoint_writes_hdn(self):

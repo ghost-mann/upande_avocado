@@ -365,3 +365,8 @@ doc_events = {
   "before_submit": "upande_avocado.events.avocado_stickers.mint_on_submit"
  }
 }
+
+# --- avocado stock endpoints (hand-written; keep outside the generated block above) ---
+override_whitelisted_methods.update({
+ "upande_avocado.complete_intake": "upande_avocado.api.complete_intake.complete_intake",
+})

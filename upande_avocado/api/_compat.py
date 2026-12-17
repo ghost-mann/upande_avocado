@@ -11,3 +11,15 @@ def get_all_if_exists(doctype, *args, **kwargs):
     if not frappe.db.exists("DocType", doctype):
         return []
     return frappe.get_all(doctype, *args, **kwargs)
+
+
+def payload():
+    """Request body as a dict: JSON body first, then form_dict (works in tests and for GET)."""
+    data = {}
+    req = getattr(frappe.local, "request", None)
+    if req is not None:
+        try:
+            data = req.get_json(silent=True) or {}
+        except Exception:
+            data = {}
+    return data or dict(frappe.form_dict or {})
