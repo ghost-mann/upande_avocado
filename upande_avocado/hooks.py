@@ -83,7 +83,7 @@ app_license = "mit"
 # ------------
 
 # before_install = "upande_avocado.install.before_install"
-# after_install = "upande_avocado.install.after_install"
+after_install = "upande_avocado.stock.setup.ensure_setup"
 
 # Uninstallation
 # ------------
