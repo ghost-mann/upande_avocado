@@ -13,6 +13,10 @@ EXPORT_FIELDS = (
 )
 
 
+DEFAULT_SIZES = ["16", "18", "20", "22", "24", "26", "28", "30", "32"]
+GENERIC_ROLES = {"Accounts User", "Accounts Manager", "Stock User", "Stock Manager", "System Manager"}
+
+
 def get_settings():
 	s = frappe.get_single(SETTINGS)
 	cartons = [frappe._dict(code=r.carton_code, kg=flt(r.kg_per_carton), item=r.item, default=cint(r.is_default))
@@ -36,12 +40,13 @@ def get_settings():
 		cost_center=s.cost_center,
 		cogs_account=s.cogs_account,
 		sizes=[{"size": r.size.strip(), "label": r.label or f"{r.size.strip()}s"} for r in s.count_sizes
-			if r.size and cint(r.active)],
+			if r.size and cint(r.active)] or [{"size": z, "label": f"{z}s"} for z in DEFAULT_SIZES],
 		cold_rooms=[frappe._dict(warehouse=r.warehouse, label=r.label or r.warehouse,
 			capacity=cint(r.pallet_capacity)) for r in s.cold_rooms if r.warehouse],
 		planting_years=[frappe._dict(prefix=(r.block_prefix or "").strip().upper(), from_block_no=cint(r.from_block_no),
 			year=r.planting_year) for r in s.planting_years if r.block_prefix],
 		posting_roles={r.role for r in s.posting_roles if r.role},
+		dashboard_roles={r.role for r in s.get("dashboard_roles") or [] if r.role},
 		prefixes={k: ((s.get(f"{k}_prefix") or d[0]).strip().upper(), cint(s.get(f"{k}_pad")) or d[1])
 			for k, d in {"crate": ("CR", 5), "pallet": ("PAL", 5), "bay": ("BAY", 4)}.items()},
 		avg_crate_weight_kg=flt(s.avg_crate_weight_kg) or 18.0,

@@ -90,7 +90,7 @@ after_install = [
 	"upande_avocado.desk.ensure_desktop_icon",
 ]
 after_migrate = [
-	"upande_avocado.stock.settings_seed.ensure_settings",
+	"upande_avocado.stock.settings_seed.after_migrate",
 	"upande_avocado.stock.setup.ensure_setup",
 	"upande_avocado.desk.ensure_desktop_icon",
 ]

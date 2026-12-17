@@ -22,7 +22,12 @@ def dashboard_batches():
         params = [date_str]
         ca_where = 'DATE(creation) = %s'
         ca_params = [date_str]
-        if preset == 'all':
+        from_date = str(data.get('from_date') or '').strip()
+        to_date = str(data.get('to_date') or '').strip()
+        if from_date and to_date:
+            where_clause = 'DATE(hdn.creation) BETWEEN %s AND %s'; params = [from_date, to_date]
+            ca_where = 'DATE(creation) BETWEEN %s AND %s'; ca_params = [from_date, to_date]
+        elif preset == 'all':
             where_clause = '1=1'; params = []
             ca_where = '1=1'; ca_params = []
         elif preset == 'week':

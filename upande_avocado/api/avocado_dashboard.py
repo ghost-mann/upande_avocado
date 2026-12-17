@@ -29,9 +29,11 @@ def can_view(user=None):
 	user = user or frappe.session.user
 	if user == "Administrator":
 		return True
-	roles = set(frappe.get_roles(user))
-	return bool(roles & (get_settings().posting_roles | {"System Manager"})) or frappe.has_permission(
-		"Pallet Record", "read", user=user)
+	from upande_avocado.stock.settings import GENERIC_ROLES
+	from upande_avocado.stock.settings_seed import POSTING_ROLES
+
+	allowed = get_settings().dashboard_roles or (set(POSTING_ROLES) - GENERIC_ROLES)
+	return bool(set(frappe.get_roles(user)) & (allowed | {"System Manager"}))
 
 
 def _run(module, args):
@@ -42,9 +44,13 @@ def _run(module, args):
 		fn = getattr(importlib.import_module(f"upande_avocado.api.{module}"), FUNCS.get(module, module))
 		out = fn()
 		return out if out is not None else frappe.local.response.get("message")
-	except Exception as e:
-		frappe.log_error(title=f"avocado dashboard: {module}")
-		return {"error": str(e)}
+	except Exception:
+		# the page refreshes every minute in every open tab: log a failing part once an hour
+		key = f"avocado_dash_err:{module}"
+		if not frappe.cache.get_value(key):
+			frappe.cache.set_value(key, 1, expires_in_sec=3600)
+			frappe.log_error(title=f"avocado dashboard: {module}")
+		return {"error": _("This part could not load; the error is in the Error Log")}
 	finally:
 		frappe.local.form_dict, frappe.local.response = saved_form, saved_resp
 

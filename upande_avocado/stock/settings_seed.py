@@ -10,7 +10,7 @@ import re
 import frappe
 from frappe.utils import cint
 
-from upande_avocado.stock.settings import EXPORT_FIELDS, SETTINGS
+from upande_avocado.stock.settings import DEFAULT_SIZES, EXPORT_FIELDS, GENERIC_ROLES, SETTINGS
 
 OLD_STOCK, OLD_STICKER = "Avocado Stock Settings", "Sticker Calculation Settings"
 
@@ -54,8 +54,18 @@ def _distinct(sql):
 		return []
 
 
-def ensure_settings(sources=None):
-	"""sources: {doctype: doc dict} to read instead of the site (load.py passes the v15 dump)."""
+def after_migrate():
+	"""Hook wrapper: a bad settings value must never stop the whole site's migrate."""
+	try:
+		ensure_settings()
+	except Exception:
+		frappe.db.rollback()
+		frappe.log_error(title="Avocado: could not fill Avocado Post Harvest Settings")
+
+
+def ensure_settings(sources=None, from_dump=False):
+	"""sources: {doctype: doc dict} to read instead of the site (load.py passes the v15 dump).
+	from_dump: the one-time v15 data load; its values replace the install defaults."""
 	if not frappe.db.exists("DocType", SETTINGS):
 		return
 	sources = sources if sources is not None else {
@@ -63,13 +73,22 @@ def ensure_settings(sources=None):
 	stock, sticker = sources.get(OLD_STOCK) or {}, sources.get(OLD_STICKER) or {}
 	export = sources.get("Avocado Export Settings") or {}
 	# never saved yet: field defaults (48 h, 18 kg ...) are not a manager's choice, so old values win
-	fresh = not frappe.db.sql("SELECT 1 FROM `tabSingles` WHERE doctype=%s LIMIT 1", SETTINGS)
+	fresh = from_dump or not frappe.db.sql("SELECT 1 FROM `tabSingles` WHERE doctype=%s LIMIT 1", SETTINGS)
 	s = frappe.get_single(SETTINGS)
+	meta = frappe.get_meta(SETTINGS)
+	before = frappe.as_json(s.as_dict(no_default_fields=True))
+
+	def usable(field, v):
+		if v in (None, ""):
+			return False
+		df = meta.get_field(field)
+		# a link whose target is gone (merged account, renamed warehouse) is skipped, not saved
+		return not (df and df.fieldtype == "Link" and not frappe.db.exists(df.options, v))
 
 	def fill(field, *values, source=False):
-		if s.get(field) in (None, "", 0) or (fresh and source and values and values[0] not in (None, "")):
+		if s.get(field) in (None, "", 0) or (fresh and source and values and usable(field, values[0])):
 			for v in values:
-				if v not in (None, ""):
+				if usable(field, v):
 					s.set(field, v)
 					return
 
@@ -99,8 +118,10 @@ def ensure_settings(sources=None):
 			if item and frappe.db.exists("Item", item):
 				s.append("carton_types", {"carton_code": code, "item": item, "is_default": int(code == default),
 					"kg_per_carton": CARTON_KG.get(code) or cint(re.sub(r"\D", "", code)) or 1})
+	# no pallets yet (install before the data load): leave sizes empty so they seed from the data later;
+	# get_settings falls back to DEFAULT_SIZES meanwhile
 	if not s.count_sizes:
-		for z in clean_sizes(_distinct("SELECT DISTINCT size FROM `tabPallet Record`")) or ["16", "18", "20", "22", "24", "26", "28", "30", "32"]:
+		for z in clean_sizes(_distinct("SELECT DISTINCT size FROM `tabPallet Record`")):
 			s.append("count_sizes", {"size": z, "label": f"{z}s", "active": 1})
 	if not s.cold_rooms:
 		rooms = _distinct("SELECT DISTINCT cold_room FROM `tabPallet Record`") + _distinct("SELECT DISTINCT cold_room FROM `tabBay`") \
@@ -115,10 +136,16 @@ def ensure_settings(sources=None):
 		for r in POSTING_ROLES:
 			if frappe.db.exists("Role", r):
 				s.append("posting_roles", {"role": r})
+	if not s.get("dashboard_roles"):
+		for r in POSTING_ROLES:
+			if r not in GENERIC_ROLES and frappe.db.exists("Role", r):
+				s.append("dashboard_roles", {"role": r})
 	if not s.box_sizes:
 		for b in sticker.get("box_sizes") or []:
 			s.append("box_sizes", {k: b.get(k) for k in ("label", "box_weight_kg", "allocation_pct", "notes")})
 
+	if not fresh and frappe.as_json(s.as_dict(no_default_fields=True)) == before:
+		return  # nothing filled: no save, no new version on every migrate
 	s.flags.ignore_permissions = True
 	s.flags.ignore_mandatory = True
 	s.save()

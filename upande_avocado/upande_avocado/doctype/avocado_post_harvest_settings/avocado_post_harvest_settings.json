@@ -73,6 +73,7 @@
   "default_port_of_entry",
   "access_tab",
   "posting_roles",
+  "dashboard_roles",
   "dashboard_tab",
   "refresh_seconds",
   "cold_room_warn_pct",
@@ -451,7 +452,16 @@
    "fieldtype": "Table MultiSelect",
    "label": "Roles that may post avocado stock",
    "options": "Avocado Posting Role",
-   "description": "Packhouse staff with one of these roles can weigh, pack, move, close and dispatch; the stock entries are posted with system rights and name the user"
+   "description": "Packhouse staff with one of these roles can weigh, pack, move, close and dispatch; the stock entries are posted with system rights and name the user",
+   "permlevel": 1
+  },
+  {
+   "fieldname": "dashboard_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Roles that may open the avocado dashboard",
+   "options": "Avocado Posting Role",
+   "permlevel": 1,
+   "description": "System Manager always can. Keep generic ERPNext roles (Stock User, Accounts User) out: they are shared with other farms."
   },
   {
    "fieldname": "dashboard_tab",
@@ -490,7 +500,7 @@
  "editable_grid": 0,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 12:00:00.000000",
+ "modified": "2026-12-17 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Avocado Post Harvest Settings",
@@ -527,6 +537,12 @@
   {
    "role": "Packhouse Receiver",
    "read": 1
+  },
+  {
+   "role": "System Manager",
+   "permlevel": 1,
+   "read": 1,
+   "write": 1
   }
  ],
  "description": "Everything avocado post-harvest reads: company, stock, cartons, sizes, cold rooms, stickers, export papers, access and the dashboard."
