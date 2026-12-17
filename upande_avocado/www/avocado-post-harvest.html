@@ -1,0 +1,425 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Upande · Avocado · Post harvest</title>
+<link rel="icon" href="/assets/upande_avocado/images/upande-avocado-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Poppins:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Upande tokens (same as /coffee-nursery); avocado adds a skin-and-flesh green accent ramp */
+:root{
+  --ink:#0a0a0a;--ink-1:#1a1a18;--ink-2:#2a2a26;--ink-3:#3a3a34;--ink-4:#5a5a52;--ink-mute:#8a8780;--ink-faint:#b8b6ae;
+  --bg:#f4f3ef;--surface:#fafaf6;--surface-2:#ffffff;--hairline:rgba(10,10,10,0.06);
+  --shadow-card:0 1px 0 rgba(10,10,10,0.04),0 8px 32px -16px rgba(10,10,10,0.10);
+  --shadow-hover:0 1px 0 rgba(10,10,10,0.05),0 14px 32px -18px rgba(10,10,10,0.16);
+  --acc-100:#eef2dc;--acc-200:#dbe5b4;--acc-300:#b9c77a;--acc-400:#8fa556;--acc-500:#6f8a3a;--acc-600:#4f6a2a;--acc-700:#2f3b1f;
+  --flesh:#d8e29a;--seed:#8a5a33;
+  --warn:#d9962e;--neg:#c4302b;--pos:#3f8f4f;
+  --grad-ink:linear-gradient(135deg,#0a0a0a 0%,#3a3a34 100%);
+  --meta:'DM Sans',-apple-system,'Segoe UI',sans-serif;
+  --sans:'Poppins',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+  --sbw:214px;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--sans);font-size:14px;color:var(--ink-3);background:var(--bg);line-height:1.55;-webkit-font-smoothing:antialiased;padding-left:calc(var(--sbw) + 26px)}
+a{color:inherit}
+:where(button,a,select,input):focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+.sidebar{position:fixed;left:16px;top:16px;bottom:16px;width:var(--sbw);background:var(--surface-2);border-radius:14px;box-shadow:var(--shadow-card);display:flex;flex-direction:column;padding:16px 10px;z-index:50}
+.sidebar__logo{display:flex;align-items:center;gap:9px;padding:4px 8px;margin-bottom:14px;text-decoration:none;white-space:nowrap;overflow:hidden;font:600 13px var(--sans);color:var(--ink)}
+.sidebar__logo img{height:28px;width:28px}
+.sidebar__nav{flex:1;display:flex;flex-direction:column;gap:2px;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+.snav{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;font:500 11.5px var(--sans);color:var(--ink-4);cursor:pointer;border:0;background:transparent;text-align:left;white-space:nowrap;width:100%;text-decoration:none}
+.snav svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.snav:hover{background:rgba(10,10,10,0.05);color:var(--ink)}
+.snav.on{background:linear-gradient(135deg,var(--acc-600),var(--acc-700));color:#fafaf6}
+.snav .dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--neg);display:none}
+.snav .dot.show{display:block}
+.sb-sec{padding:12px 10px 5px;font:500 8px var(--sans);letter-spacing:1.2px;text-transform:uppercase;color:var(--ink-mute)}
+.sidebar__foot{display:flex;align-items:center;gap:10px;border-top:1px solid var(--hairline);padding:12px 6px 2px}
+.avatar{width:27px;height:27px;border-radius:50%;background:var(--grad-ink);color:#fafaf6;display:grid;place-items:center;font-weight:600;font-size:11px;flex:none}
+.sidebar__who{min-width:0;flex:1}
+.sidebar__who .nm{font:600 11px var(--sans);color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar__who .em{font:400 9px var(--sans);color:var(--ink-mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.deskbtn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;flex:none;width:29px;height:29px;border:1px solid var(--hairline);border-radius:8px;color:var(--ink-mute);text-decoration:none}
+.deskbtn:hover{background:rgba(10,10,10,.045);color:var(--ink)}
+.deskbtn svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+.page{max-width:1480px;margin:0;padding:30px 36px 72px}
+.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.tpill{display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px 0 12px;background:var(--surface-2);border-radius:999px;box-shadow:var(--shadow-card);font:500 12px var(--sans);color:var(--ink);min-width:0}
+.tpill>svg{width:15px;height:15px;stroke:var(--acc-500);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tsel{border:0;background:transparent;font:inherit;color:inherit;padding:0;cursor:pointer;outline:none;max-width:170px}
+.tdate{border:0;background:transparent;font:inherit;color:inherit;outline:none;width:122px;cursor:pointer}
+.tsep{color:var(--ink-mute);font-size:12px}
+.chip{border:0;background:transparent;font:500 11.5px var(--sans);color:var(--ink-4);padding:6px 10px;border-radius:99px;cursor:pointer}
+.chip.on{background:var(--ink-2);color:#fafaf6}
+.iconbtn{width:38px;height:38px;border:0;background:var(--surface-2);border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--ink-4);box-shadow:var(--shadow-card)}
+.iconbtn:hover{color:var(--ink);background:#f0efe9}
+.iconbtn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.iconbtn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.stamp{margin-left:auto;font:400 11px var(--meta);color:var(--ink-mute)}
+
+.pagehead{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--hairline);margin-bottom:24px}
+.pagehead__eyebrow{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:2px;color:var(--ink-mute)}
+.pagehead__title{margin:4px 0 0;font:600 32px/1.05 var(--sans);color:var(--ink);letter-spacing:-.6px}
+.pagehead__sub{margin:6px 0 0;font:400 12.5px var(--meta);color:var(--ink-mute)}
+
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:24px}
+.kpi{background:var(--surface-2);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow-card);position:relative;overflow:hidden}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--acc-300)}
+.kpi__label{font:500 10px var(--sans);text-transform:uppercase;letter-spacing:1.6px;color:var(--ink-mute)}
+.kpi__value{font:600 28px/1 var(--sans);color:var(--ink);letter-spacing:-1px;margin-top:10px;font-feature-settings:"tnum"}
+.kpi__unit{font:400 11.5px var(--meta);color:var(--ink-mute);margin-top:7px}
+.kpi--alert::before{background:var(--neg)}.kpi--alert .kpi__value{color:var(--neg)}
+.kpi--good::before{background:var(--pos)}
+.kpi__meter{height:6px;background:rgba(10,10,10,.06);border-radius:99px;margin-top:10px;overflow:hidden}
+.kpi__meter i{display:block;height:100%;background:linear-gradient(90deg,var(--acc-300),var(--acc-700));border-radius:99px}
+
+.card{background:var(--surface-2);border-radius:14px;box-shadow:var(--shadow-card);padding:20px 22px;margin-bottom:20px;min-width:0}
+.card__head{display:flex;align-items:baseline;justify-content:space-between;gap:14px;margin-bottom:14px;flex-wrap:wrap}
+.card__head h3{margin:0;font:600 14.5px var(--sans);color:var(--ink);letter-spacing:-.2px}
+.card__head .meta{font:400 11.5px var(--meta);color:var(--ink-mute)}
+.row-2{display:grid;grid-template-columns:3fr 2fr;gap:14px}
+.row-2-eq{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row-2>*,.row-2-eq>*{min-width:0}
+@media (max-width:1100px){.row-2,.row-2-eq{grid-template-columns:1fr}}
+
+.tbl{width:100%;border-collapse:collapse;font-feature-settings:"tnum"}
+.tbl th{text-align:left;font:500 8.5px var(--sans);text-transform:uppercase;letter-spacing:1px;color:var(--ink-mute);padding:0 10px 9px;white-space:nowrap}
+.tbl th.num{text-align:right}
+.tbl td{padding:9px 10px;border-top:1px solid var(--hairline);font:400 13px var(--meta);color:var(--ink-2);vertical-align:top}
+.tbl tr:hover td{background:rgba(10,10,10,0.02)}
+.tbl .num{text-align:right;font-family:var(--mono);font-size:12.5px;white-space:nowrap}
+.tbl a{text-decoration:none;border-bottom:1px dotted var(--ink-faint)}
+.tblwrap{overflow-x:auto;max-height:520px;overflow-y:auto}
+.empty{font:400 12.5px var(--meta);color:var(--ink-mute);padding:8px 2px}
+
+.pill{display:inline-block;font:600 8.5px var(--sans);letter-spacing:.5px;text-transform:uppercase;padding:3px 8px;border-radius:99px;white-space:nowrap;background:#f0efe9;color:var(--ink-4)}
+.pill--acc{background:var(--acc-100);color:var(--acc-700)}
+.pill--warn{background:#fbf0dc;color:#8a5b12}
+.pill--neg{background:#fbe6e5;color:#8e2320}
+.pill--ok{background:#e4f1e6;color:#2b6a3a}
+
+.hbars{display:flex;flex-direction:column;gap:8px}
+.hbar{display:grid;grid-template-columns:minmax(80px,170px) 1fr auto;gap:12px;align-items:center;font:500 12px var(--sans);color:var(--ink-3)}
+.hbar__lbl{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar__track{height:10px;background:rgba(10,10,10,.05);border-radius:99px;overflow:hidden}
+.hbar__track i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--acc-300),var(--acc-700))}
+.hbar__val{font:600 12px var(--mono);color:var(--ink);text-align:right;min-width:70px}
+
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.tile{background:var(--surface);border-radius:12px;padding:14px 16px;display:grid;gap:8px;border-top:4px solid var(--acc-300)}
+.tile--warn{border-top-color:var(--warn)}.tile--neg{border-top-color:var(--neg)}.tile--idle{border-top-color:var(--ink-faint)}
+.tile__head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.tile__name{font:600 15px var(--sans);color:var(--ink)}
+.tile__sub{font:400 11.5px var(--meta);color:var(--ink-mute)}
+.tile__big{font:600 22px var(--sans);color:var(--ink);font-feature-settings:"tnum"}
+.meter{height:8px;border-radius:99px;background:rgba(10,10,10,.06);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--acc-500)}
+.meter i.warn{background:var(--warn)}.meter i.neg{background:var(--neg)}
+
+.flow{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap}
+.flow__step{flex:1;min-width:120px;background:var(--surface);border-radius:12px;padding:12px 14px;position:relative}
+.flow__step b{display:block;font:600 20px var(--sans);color:var(--ink);font-feature-settings:"tnum"}
+.flow__step span{font:500 9.5px var(--sans);text-transform:uppercase;letter-spacing:1.2px;color:var(--ink-mute)}
+
+.err{background:#fbe6e5;color:#8e2320;border-radius:12px;padding:12px 16px;font:400 12.5px var(--meta);margin-bottom:16px}
+.loading{opacity:.55;transition:opacity .2s}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="sidebar__logo" href="/app/avocado-post-harvest"><img src="/assets/upande_avocado/images/upande-avocado-logo.svg" alt=""><span>Avocado</span></a>
+  <nav class="sidebar__nav" id="nav">
+    <div class="sb-sec">Post harvest</div>
+    <button class="snav on" data-view="today"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg><span>Today</span></button>
+    <button class="snav" data-view="harvest"><svg viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z"/><path d="M12 14c0-4 3-7 9-7 0 4-3 7-9 7z"/></svg><span>Harvest</span></button>
+    <button class="snav" data-view="intake"><svg viewBox="0 0 24 24"><path d="M1 3h15v13H1z"/><path d="M16 8h4l3 3v5h-7z"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg><span>Intake</span></button>
+    <button class="snav" data-view="packing"><svg viewBox="0 0 24 24"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg><span>Packing</span></button>
+    <button class="snav" data-view="cold_rooms"><svg viewBox="0 0 24 24"><path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18"/></svg><span>Cold rooms</span><i class="dot" id="dot-cold"></i></button>
+    <button class="snav" data-view="dispatch"><svg viewBox="0 0 24 24"><path d="M2 20h20"/><path d="M4 16l2-6h12l2 6"/><path d="M9 10V5h6v5"/></svg><span>Dispatch</span></button>
+    <button class="snav" data-view="quality"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/><path d="M8 11l2 2 4-4"/></svg><span>Quality</span></button>
+    <button class="snav" data-view="throughput"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 5-6"/></svg><span>Throughput</span></button>
+    <button class="snav" data-view="stock"><svg viewBox="0 0 24 24"><path d="M3 7h18M3 12h18M3 17h18"/></svg><span>Stock</span><i class="dot" id="dot-stock"></i></button>
+    <div class="sb-sec">Record</div>
+    <a class="snav" href="/app/goods-receipt-note"><svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg><span>Goods receipt notes</span></a>
+    <a class="snav" href="/app/pallet-record"><svg viewBox="0 0 24 24"><rect x="3" y="14" width="18" height="4"/><rect x="5" y="6" width="14" height="8"/></svg><span>Pallets</span></a>
+    <a class="snav" href="/app/avocado-dispatch-form/new"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span>Dispatch form</span></a>
+    <a class="snav" href="/avocado-stickers"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg><span>Sticker tools</span></a>
+    <a class="snav" href="/app/avocado-post-harvest-settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg><span>Settings</span></a>
+  </nav>
+  <div class="sidebar__foot">
+    <div class="avatar" id="sb-avatar">·</div>
+    <div class="sidebar__who"><div class="nm" id="sb-name"></div><div class="em" id="sb-user"></div></div>
+    <a class="deskbtn" href="/app/avocado-post-harvest" title="Back to the desk" aria-label="Back to the desk"><svg viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></a>
+  </div>
+</aside>
+
+<div class="page">
+  <div class="toolbar">
+    <label class="tpill" title="Farm"><svg viewBox="0 0 24 24"><path d="M12 22V12"/><path d="M12 12C12 7 8 4 3 4c0 5 4 8 9 8z"/></svg><select class="tsel" id="f-farm"><option value="">All farms</option>{% for f in farms %}<option value="{{ f|e }}">{{ f|e }}</option>{% endfor %}</select></label>
+    <span class="tpill" id="periods">
+      <button class="chip on" data-period="today">Today</button><button class="chip" data-period="last_7_days">7 days</button><button class="chip" data-period="this_month">Month</button><button class="chip" data-period="season">Season</button>
+    </span>
+    <label class="tpill" title="Dates"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg><input type="date" class="tdate" id="f-from"><span class="tsep">→</span><input type="date" class="tdate" id="f-to"></label>
+    <button class="iconbtn" id="refresh" title="Refresh" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 3v6h-6"/></svg></button>
+    <span class="stamp" id="stamp"></span>
+  </div>
+  <div class="pagehead">
+    <div><div class="pagehead__eyebrow" id="eyebrow">Avocado · post harvest</div><h1 class="pagehead__title" id="title">Today</h1><p class="pagehead__sub" id="sub"></p></div>
+  </div>
+  <div id="view"></div>
+</div>
+
+<script>window.AVO = {{ settings | tojson }};</script>
+{% raw %}
+<script>
+(function () {
+  "use strict";
+  var S = window.AVO || {};
+  var state = { view: "today", period: "today", from: "", to: "", farm: S.farm || "" };
+  var TITLES = { today: ["Today", "Field to container at a glance"], harvest: ["Harvest", "Crates picked by block and team"],
+    intake: ["Intake", "Delivery notes, GRNs and batches received"], packing: ["Packing", "Lines, sizes and pallets packed"],
+    cold_rooms: ["Cold rooms", "Pallets stored against capacity"], dispatch: ["Dispatch", "Containers, proformas and allocations"],
+    quality: ["Quality", "Inspections, rejects and stuck crates"], throughput: ["Throughput", "Weekly plan against crates harvested"],
+    stock: ["Stock", "Avocado stock on the ERP ledger, by stage"] };
+
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (v) { return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
+  var num = function (v, d) { var n = Number(v || 0); return n.toLocaleString(undefined, { maximumFractionDigits: d == null ? 0 : d, minimumFractionDigits: 0 }); };
+  var kg = function (v) { var n = Number(v || 0); return Math.abs(n) >= 10000 ? num(n / 1000, 1) + " t" : num(n) + " kg"; };
+  var slug = function (dt) { return dt.toLowerCase().replace(/ /g, "-"); };
+  var link = function (dt, name) { return name ? '<a href="/app/' + slug(dt) + "/" + encodeURIComponent(name) + '">' + esc(name) + "</a>" : ""; };
+  var g = function (o, path) { return path.split(".").reduce(function (a, k) { return a == null ? a : a[k]; }, o); };
+
+  function kpi(label, value, unit, cls, meterPct) {
+    return '<div class="kpi ' + (cls || "") + '"><div class="kpi__label">' + esc(label) + '</div><div class="kpi__value">' + value + "</div>" +
+      (unit ? '<div class="kpi__unit">' + esc(unit) + "</div>" : "") +
+      (meterPct != null ? '<div class="kpi__meter"><i style="width:' + Math.max(0, Math.min(100, meterPct)) + '%"></i></div>' : "") + "</div>";
+  }
+  function kpis(list) { return '<div class="kpi-grid">' + list.join("") + "</div>"; }
+  function card(title, body, meta) { return '<div class="card"><div class="card__head"><h3>' + esc(title) + "</h3>" + (meta ? '<span class="meta">' + meta + "</span>" : "") + "</div>" + body + "</div>"; }
+  function table(cols, rows, empty) {
+    if (!rows || !rows.length) return '<div class="empty">' + esc(empty || "Nothing in this period.") + "</div>";
+    var h = "<thead><tr>" + cols.map(function (c) { return '<th class="' + (c.num ? "num" : "") + '">' + esc(c.label) + "</th>"; }).join("") + "</tr></thead>";
+    var b = rows.map(function (r) {
+      return "<tr>" + cols.map(function (c) {
+        var v = c.render ? c.render(r) : (c.num ? num(r[c.key], c.dp) : esc(r[c.key]));
+        return '<td class="' + (c.num ? "num" : "") + '">' + (v == null ? "" : v) + "</td>";
+      }).join("") + "</tr>";
+    }).join("");
+    return '<div class="tblwrap"><table class="tbl">' + h + "<tbody>" + b + "</tbody></table></div>";
+  }
+  function bars(rows, labelKey, valKey, fmt, limit) {
+    rows = (rows || []).slice().sort(function (a, b) { return (b[valKey] || 0) - (a[valKey] || 0); }).slice(0, limit || 15);
+    if (!rows.length) return '<div class="empty">Nothing in this period.</div>';
+    var max = Math.max.apply(null, rows.map(function (r) { return Number(r[valKey] || 0); })) || 1;
+    return '<div class="hbars">' + rows.map(function (r) {
+      return '<div class="hbar"><span class="hbar__lbl" title="' + esc(r[labelKey]) + '">' + esc(r[labelKey]) + '</span><span class="hbar__track"><i style="width:' +
+        (Number(r[valKey] || 0) / max * 100) + '%"></i></span><span class="hbar__val">' + (fmt ? fmt(r[valKey]) : num(r[valKey])) + "</span></div>";
+    }).join("") + "</div>";
+  }
+  function pill(text, kind) { return '<span class="pill pill--' + (kind || "acc") + '">' + esc(text) + "</span>"; }
+  function errorBox(parts) {
+    var bad = Object.keys(parts || {}).filter(function (k) { return parts[k] && parts[k].error; });
+    return bad.length ? '<div class="err">Some figures could not load (' + esc(bad.join(", ")) + "): " + esc(parts[bad[0]].error) + "</div>" : "";
+  }
+  function noBlock(s) { return String(s || "").replace(/ - KL$/, ""); }
+
+  var RENDER = {
+    today: function (p) {
+      var ops = p.ops || {}, k = ops.kpis || {}, v = ops.volume || {}, fl = (p.floor || {}).kpis || {}, se = (p.season || {}).kpis || {};
+      var tgt = S.daily_crate_target || k.target_crates;
+      var pct = tgt ? (k.harvested_crates || 0) / tgt * 100 : null;
+      var html = kpis([
+        kpi("Crates harvested", num(k.harvested_crates), tgt ? "of " + num(tgt) + " target" : "no target set", pct != null && pct >= 100 ? "kpi--good" : "", pct),
+        kpi("Crates received", num(k.received_crates), num(k.deliveries) + " deliveries · " + num(k.grns) + " GRNs"),
+        kpi("Intake", kg(v.intake_kg), S.daily_kg_target ? "of " + kg(S.daily_kg_target) + " target" : "weighed at the packhouse"),
+        kpi("Export packed", kg(v.export_kg), num(v.export_pallets) + " pallets"),
+        kpi("Pallets in store", num(fl.pallets_in_store), num(fl.pallets_packed_today) + " packed today"),
+        kpi("Orders due", num(fl.orders_due_today), "today", fl.orders_due_today ? "kpi--alert" : "")
+      ]);
+      var flow = (ops.pipeline || []).map(function (s) { return '<div class="flow__step"><b>' + num(s.count) + "</b><span>" + esc(s.status) + "</span></div>"; }).join("");
+      html += card("Crates on their way", '<div class="flow">' + (flow || '<div class="empty">No crates moving.</div>') + "</div>", esc(ops.crop_estimate_label || ""));
+      var planned = se.planned_kg || 0, act = se.actual_export_kg || 0;
+      html += '<div class="row-2">' + card("Season so far", kpis([
+        kpi("Exported", kg(act), planned ? Math.round(act / planned * 100) + "% of " + kg(planned) + " planned" : "", "", planned ? act / planned * 100 : null),
+        kpi("Containers", num(se.containers_to_date), "to date"),
+        kpi("In cold rooms", num(se.pallets_in_storage), kg(se.pallets_in_storage_kg)),
+        kpi("Proforma value", num(se.proforma_value), num(se.proforma_count) + " proformas")
+      ])) + card("Containers by destination", bars((p.season || {}).dispatch_by_destination, "destination", "net_kg", kg)) + "</div>";
+      return html;
+    },
+    harvest: function (p) {
+      var h = p.harvest || {}, k = h.kpis || {};
+      return kpis([kpi("Crates in period", num(k.period_crates), "≈ " + kg(k.approx_kg)), kpi("Crates this year", num(k.ytd_crates)),
+        kpi("Teams", num(k.teams)), kpi("Blocks", num(k.blocks))]) +
+        '<div class="row-2">' + card("Crates by block", bars((h.by_block || []).map(function (r) { return Object.assign({}, r, { b: noBlock(r.block) }); }), "b", "crates", null, 20), "top 20") +
+        card("Teams", table([{ key: "team_number", label: "Team" }, { key: "leader", label: "Leader" }, { key: "crates", label: "Crates", num: 1 },
+          { key: "blocks", label: "Blocks", num: 1 }, { key: "approx_kg", label: "≈ kg", num: 1 }], h.by_team)) + "</div>" +
+        card("Where the crates are", table([{ label: "Block", render: function (r) { return esc(noBlock(r.block)); } }, { key: "crates", label: "Crates", num: 1 },
+          { key: "in_field", label: "In field", num: 1 }, { key: "on_road", label: "On the road", num: 1 }, { key: "at_pack", label: "At packhouse", num: 1 }], h.by_block));
+    },
+    intake: function (p) {
+      var d = (p.dns || {}).kpis || {}, r = (p.grns || {}).kpis || {}, b = p.batches || {};
+      return kpis([kpi("Delivery notes", num(d.dns), num(d.crates) + " crates"), kpi("GRNs", num(r.grns), num(r.ytd_grns) + " this year"),
+        kpi("Crates received", num(r.crates), "≈ " + kg(r.approx_kg)), kpi("Blocks", num(r.blocks))]) +
+        '<div class="row-2-eq">' + card("GRNs by status", table([{ key: "status", label: "Status", render: function (x) { return pill(x.status, x.status === "Closed" ? "ok" : "acc"); } },
+          { key: "grns", label: "GRNs", num: 1 }, { key: "crates", label: "Crates", num: 1 }, { key: "approx_kg", label: "≈ kg", num: 1 }], (p.grns || {}).by_status)) +
+        card("Received by block", bars(((p.grns || {}).by_block || []).map(function (x) { return Object.assign({}, x, { b: noBlock(x.block) }); }), "b", "crates")) + "</div>" +
+        card("Batches", table([{ label: "Batch", render: function (x) { return link("Harvest Delivery Note", x.batch_id); } }, { key: "block", label: "Block" },
+          { label: "GRN", render: function (x) { return link("Goods Receipt Note", x.grn); } }, { key: "status", label: "Status", render: function (x) { return pill(x.status); } },
+          { key: "crates_loaded", label: "Crates", num: 1 }, { key: "total_kg", label: "Kg", num: 1 }, { key: "transit_minutes", label: "Transit min", num: 1 }], b.batches), (b.date || ""));
+    },
+    packing: function (p) {
+      var fl = p.floor || {}, pk = (p.pallets || {}).kpis || {};
+      var lines = (fl.lines || []).map(function (l) {
+        var idle = l.status !== "Active";
+        return '<div class="tile ' + (idle ? "tile--idle" : "") + '"><div class="tile__head"><span class="tile__name">' + esc(l.line_name) + "</span>" + pill(l.status, idle ? "" : "ok") +
+          '</div><div class="tile__big">' + (esc(l.current_size) || "–") + '</div><div class="tile__sub">' + kg(l.packed_kg) + " packed" + (l.current_grn ? " · " + link("Goods Receipt Note", l.current_grn) : "") + "</div></div>";
+      }).join("");
+      return kpis([kpi("Pallets in store", num(pk.in_storage), kg(pk.in_storage_kg)), kpi("Cartons in store", num(pk.in_storage_boxes)),
+        kpi("Ready to dispatch", num(pk.available), "pallets not yet allocated"), kpi("Dispatched", num(pk.dispatched), kg(pk.dispatched_kg))]) +
+        card("Packing lines", '<div class="tiles">' + (lines || '<div class="empty">No packing lines.</div>') + "</div>") +
+        '<div class="row-2-eq">' + card("Sizes waiting to pack", table([{ key: "label", label: "Size" }, { key: "available_kg", label: "Kg waiting", num: 1 },
+          { label: "Line", render: function (x) { return esc(x.assigned_line || "–"); } }], p.sizes, "No sizes set in Avocado Post Harvest Settings.")) +
+        card("Size mix in store", bars(((p.pallets || {}).size_mix || []).map(function (x) { return Object.assign({}, x, { s: x.size + "s" }); }), "s", "boxes", function (v) { return num(v) + " ctn"; })) + "</div>";
+    },
+    cold_rooms: function (p) {
+      var rooms = (p.floor || {}).cold_rooms || [], warn = S.cold_room_warn_pct || 85, anyWarn = false;
+      var tiles = rooms.map(function (c) {
+        var pct = c.capacity_pct || 0, cls = pct >= 100 ? "neg" : pct >= warn ? "warn" : "";
+        if (cls) anyWarn = true;
+        return '<div class="tile ' + (cls ? "tile--" + cls : "") + '"><div class="tile__head"><span class="tile__name">' + esc(c.room_name) + '</span><span class="tile__sub">' +
+          num(c.bays) + " bays</span></div><div class=\"tile__big\">" + num(c.stored) + ' <small class="tile__sub">of ' + (c.max ? num(c.max) : "?") + " pallets</small></div>" +
+          '<div class="meter"><i class="' + cls + '" style="width:' + Math.min(100, pct) + '%"></i></div><div class="tile__sub">' + (c.max ? num(pct, 1) + "% full" : "Set a capacity in the settings") + "</div></div>";
+      }).join("");
+      $("#dot-cold").classList.toggle("show", anyWarn);
+      return card("Cold rooms", '<div class="tiles">' + (tiles || '<div class="empty">Add cold rooms in Avocado Post Harvest Settings.</div>') + "</div>", "warning above " + num(warn) + "%") +
+        card("Stored by warehouse", table([{ key: "warehouse", label: "Warehouse" }, { key: "pallets", label: "Pallets", num: 1 }, { key: "boxes", label: "Cartons", num: 1 },
+          { key: "kg", label: "Kg", num: 1 }], (p.pallets || {}).by_warehouse));
+    },
+    dispatch: function (p) {
+      var d = p.dispatch || {}, k = d.kpis || {}, pf = p.proforma || {}, pk = pf.kpis || {}, al = p.alloc || {};
+      return kpis([kpi("Dispatch forms", num(k.period_forms), num(k.total) + " all time"), kpi("Pallets shipped", num(k.period_pallets)),
+        kpi("Net shipped", kg(k.period_net_kg)), kpi("Proformas", num(pk.total), kg(pk.net_kg)), kpi("Proforma value", num(pk.value), "FOB " + num(pk.fob))]) +
+        card("Dispatch forms", table([{ label: "Form", render: function (x) { return link("Avocado Dispatch Form", x.name); } }, { key: "issue_date", label: "Date" },
+          { key: "container_no", label: "Container" }, { key: "importer", label: "Importer" }, { key: "destination", label: "Destination" },
+          { key: "total_pallets", label: "Pallets", num: 1 }, { key: "total_cartons", label: "Cartons", num: 1 }, { key: "total_net_kg", label: "Net kg", num: 1 }], d.forms)) +
+        '<div class="row-2">' + card("Proformas", table([{ label: "Proforma", render: function (x) { return esc(x.invoice_no || x.name); } }, { key: "invoice_date", label: "Date" },
+          { key: "customer", label: "Customer" }, { key: "container_no", label: "Container" }, { key: "total_cartons", label: "Cartons", num: 1 },
+          { key: "net_kgs", label: "Net kg", num: 1 }, { key: "total_value", label: "Value", num: 1 }], pf.invoices)) +
+        card("Pallet allocations", table([{ label: "Allocation", render: function (x) { return link("Pallet Allocation", x.allocation); } }, { key: "consignee", label: "Consignee" },
+          { key: "status", label: "Status", render: function (x) { return pill(x.status); } }, { key: "pallet_count", label: "Pallets", num: 1 }], al.allocations)) + "</div>";
+    },
+    quality: function (p) {
+      var q = p.quality || {}, k = q.kpis || {}, c = p.checks || {};
+      var cats = Object.keys(c.rejects_by_category || {}).map(function (key) { return { k: key.replace(/_/g, " "), v: c.rejects_by_category[key] }; });
+      return kpis([kpi("Inspections", num(k.inspections)), kpi("Fruits checked", num(k.fruits)), kpi("Reject rate", num(k.rej_rate, 1) + "%", num(k.rejects) + " fruits", k.rej_rate > 25 ? "kpi--alert" : ""),
+        kpi("Reject weight", kg(k.reject_kg))]) +
+        '<div class="row-2-eq">' + card("Rejects by cause", bars(cats, "k", "v")) +
+        card("Reject rate by block", table([{ label: "Block", render: function (x) { return esc(noBlock(x.block)); } }, { key: "inspections", label: "Checks", num: 1 },
+          { key: "fruits", label: "Fruits", num: 1 }, { label: "Reject %", render: function (x) { var r = x.fruits ? x.rejects / x.fruits * 100 : 0; return '<span class="num">' + num(r, 1) + "%</span>"; } }], q.by_block)) + "</div>" +
+        '<div class="row-2-eq">' + card("Crates stuck in the field", table([{ label: "Crate", render: function (x) { return link("Crate", x.crate_id); } }, { key: "status", label: "Status" },
+          { key: "hours", label: "Hours", num: 1 }], (c.stuck || []).slice(0, 30), "No stuck crates.")) +
+        card("GRNs with no weighing", table([{ label: "GRN", render: function (x) { return link("Goods Receipt Note", x.grn); } },
+          { label: "Delivery note", render: function (x) { return link("Harvest Delivery Note", x.harvest_delivery_note); } }], c.gap_grns, "Every GRN has weights.")) + "</div>";
+    },
+    throughput: function (p) {
+      var t = p.throughput || {}, pl = t.plan || {}, tot = t.totals || {};
+      return kpis([kpi("Target crates", num(tot.target), pl.name ? "week " + pl.week_number + " · " + esc(pl.farm) : ""), kpi("Harvested", num(tot.actual), "", tot.actual >= tot.target ? "kpi--good" : "", tot.target ? tot.actual / tot.target * 100 : null),
+        kpi("Variance", num(tot.variance), "target − harvested", tot.variance > 0 ? "kpi--alert" : ""), kpi("Man-days", num(tot.man_days, 1), num(tot.crates_per_md, 1) + " crates per man-day")]) +
+        card("Days", table([{ key: "day_label", label: "Day" }, { key: "date", label: "Date" }, { key: "target_crates", label: "Target", num: 1 }, { key: "actual_crates", label: "Harvested", num: 1 },
+          { key: "variance", label: "Variance", num: 1 }, { key: "man_days", label: "Man-days", num: 1, dp: 1 }, { key: "crates_per_md", label: "Crates / md", num: 1, dp: 1 }], t.days, "No weekly plan for this farm."),
+          pl.name ? link("Avocado Weekly Harvest Plan", pl.name) : "") +
+        card("Weekly plans", table([{ label: "Plan", render: function (x) { return link("Avocado Weekly Harvest Plan", x.name); } }, { key: "week_start_date", label: "Week of" },
+          { key: "status", label: "Status" }, { key: "total_target", label: "Target", num: 1 }], t.plans));
+    },
+    stock: function (p) {
+      var st = p.stock || {}, h = p.health || {}, rows = st.rows || [];
+      var sum = function (what) { return rows.filter(function (r) { return r.stage === what; }).reduce(function (a, r) { return a + r.qty; }, 0); };
+      var issues = (h.grns_without_intake || []).length + (h.pallets_without_entry || []).length + (h.forms_without_dn || []).length;
+      $("#dot-stock").classList.toggle("show", issues > 0);
+      var html = kpis([kpi("Field fruit", kg(sum("Field fruit")), "weighed, not yet packed"), kpi("In cold rooms", num(sum("Cold room")) + " ctn"),
+        kpi("Packed, not stored", num(sum("Packed, not stored")) + " ctn"), kpi("Rejects", kg(sum("Rejects"))),
+        kpi("Needs attention", num(issues), issues ? "see below" : "all in order", issues ? "kpi--alert" : "kpi--good")]);
+      if (!st.go_live_date) html += '<div class="err">Set the stock go-live date in Avocado Post Harvest Settings; nothing is posted to stock before it.</div>';
+      html += '<div class="row-2">' + card("Stock by stage", table([{ key: "stage", label: "Stage" }, { key: "label", label: "Where" }, { key: "item", label: "Item" },
+        { label: "Qty", render: function (r) { return '<span class="num">' + num(r.qty, 1) + " " + esc(r.unit) + "</span>"; } }], rows, "No avocado stock on the ledger yet."), "from " + esc(st.go_live_date || "go-live")) +
+        card("Open GRNs: fruit not yet packed", table([{ label: "GRN", render: function (r) { return link("Goods Receipt Note", r.grn); } }, { key: "field_kg", label: "Field kg", num: 1, dp: 1 },
+          { key: "since", label: "Since" }], st.open_grns, "No open GRNs.")) + "</div>";
+      html += card("Needs attention", table([{ key: "what", label: "What" }, { label: "Record", render: function (r) { return link(r.dt, r.name); } }, { key: "since", label: "Since" }],
+        [].concat((h.grns_without_intake || []).map(function (r) { return { what: "GRN with no intake weights", dt: "Goods Receipt Note", name: r.name, since: r.since }; }),
+          (h.pallets_without_entry || []).map(function (r) { return { what: "Pallet not posted to stock", dt: "Pallet Record", name: r.name, since: r.since }; }),
+          (h.forms_without_dn || []).map(function (r) { return { what: "Dispatch form without a delivery note", dt: "Avocado Dispatch Form", name: r.name, since: r.since }; })),
+        "Nothing needs attention."));
+      return html;
+    }
+  };
+
+  var DAY = 864e5;
+  function iso(d) { var p2 = function (n) { return (n < 10 ? "0" : "") + n; }; return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); }  /* local date, not UTC */
+  function rangeFor(period) {
+    var t = new Date();
+    if (period === "today") return [iso(t), iso(t)];
+    if (period === "last_7_days") return [iso(new Date(t - 6 * DAY)), iso(t)];
+    if (period === "this_month") return [iso(new Date(t.getFullYear(), t.getMonth(), 1)), iso(t)];
+    return [iso(new Date(t.getFullYear(), 0, 1)), iso(t)];
+  }
+  var timer = null, inflight = 0;
+  function load() {
+    var mine = ++inflight;
+    $("#view").classList.add("loading"); $("#refresh").classList.add("spin");
+    var qp = new URLSearchParams({ view: state.view, from_date: state.from, to_date: state.to, farm: state.farm });
+    if (state.period !== "custom" && state.period !== "season") qp.set("period", state.period);
+    fetch("/api/method/upande_avocado.api.avocado_dashboard.avocado_dashboard?" + qp.toString(), { credentials: "same-origin", headers: { Accept: "application/json" } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (mine !== inflight) return;
+        if (!res.ok) throw new Error((res.j && (res.j.exception || res.j._server_messages)) || "Could not load");
+        var parts = res.j.message.parts;
+        $("#view").innerHTML = errorBox(parts) + RENDER[state.view](parts);
+        $("#stamp").textContent = "Updated " + new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      })
+      .catch(function (e) { if (mine === inflight) $("#view").innerHTML = '<div class="err">' + esc(e.message || e) + "</div>"; })
+      .then(function () { if (mine === inflight) { $("#view").classList.remove("loading"); $("#refresh").classList.remove("spin"); } });
+    clearTimeout(timer);
+    timer = setTimeout(load, Math.max(15, S.refresh_seconds || 60) * 1000);
+  }
+  function setView(v) {
+    state.view = v;
+    document.querySelectorAll(".snav[data-view]").forEach(function (b) { b.classList.toggle("on", b.dataset.view === v); });
+    $("#title").textContent = TITLES[v][0]; $("#sub").textContent = TITLES[v][1];
+    history.replaceState(null, "", "#" + v);
+    load();
+  }
+  function setPeriod(p) {
+    state.period = p;
+    document.querySelectorAll("#periods .chip").forEach(function (c) { c.classList.toggle("on", c.dataset.period === p); });
+    if (p !== "custom") { var r = rangeFor(p); state.from = r[0]; state.to = r[1]; $("#f-from").value = r[0]; $("#f-to").value = r[1]; }
+  }
+  document.querySelectorAll(".snav[data-view]").forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+  document.querySelectorAll("#periods .chip").forEach(function (c) { c.addEventListener("click", function () { setPeriod(c.dataset.period); load(); }); });
+  ["#f-from", "#f-to"].forEach(function (s) { $(s).addEventListener("change", function () { state.from = $("#f-from").value; state.to = $("#f-to").value; setPeriod("custom"); load(); }); });
+  $("#f-farm").value = state.farm;
+  $("#f-farm").addEventListener("change", function () { state.farm = this.value; load(); });
+  $("#refresh").addEventListener("click", load);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) load(); });
+
+  fetch("/api/method/frappe.auth.get_logged_user", { credentials: "same-origin", headers: { Accept: "application/json" } })
+    .then(function (r) { return r.json(); }).then(function (j) {
+      var u = j.message || ""; $("#sb-user").textContent = u; $("#sb-avatar").textContent = (u[0] || "·").toUpperCase();
+      return fetch("/api/method/frappe.client.get_value?doctype=User&fieldname=full_name&filters=" + encodeURIComponent(JSON.stringify({ name: u })), { credentials: "same-origin", headers: { Accept: "application/json" } });
+    }).then(function (r) { return r.json(); }).then(function (j) {
+      var n = (j.message || {}).full_name || ""; if (n) { $("#sb-name").textContent = n; $("#sb-avatar").textContent = n[0].toUpperCase(); }
+    }).catch(function () {});
+
+  var start = (location.hash || "").slice(1);
+  setPeriod("today");
+  setView(TITLES[start] ? start : "today");
+})();
+</script>
+{% endraw %}
+</body></html>
