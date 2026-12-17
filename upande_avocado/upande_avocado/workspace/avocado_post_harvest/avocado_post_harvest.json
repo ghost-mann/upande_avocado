@@ -1,0 +1,364 @@
+{
+ "app": "upande_avocado",
+ "charts": [],
+ "content": "[{\"id\": \"avo-h\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Avocado post-harvest</b></span>\", \"col\": 12}}, {\"id\": \"avo-s0\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dashboard\", \"col\": 2}}, {\"id\": \"avo-s1\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"GRNs\", \"col\": 2}}, {\"id\": \"avo-s2\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Pallets\", \"col\": 2}}, {\"id\": \"avo-s3\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Dispatch\", \"col\": 2}}, {\"id\": \"avo-s4\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Stickers\", \"col\": 2}}, {\"id\": \"avo-s5\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Settings\", \"col\": 2}}, {\"id\": \"avo-sp\", \"type\": \"spacer\", \"data\": {\"col\": 12}}, {\"id\": \"avo-c0\", \"type\": \"card\", \"data\": {\"card_name\": \"Every day\", \"col\": 4}}, {\"id\": \"avo-c1\", \"type\": \"card\", \"data\": {\"card_name\": \"Harvest\", \"col\": 4}}, {\"id\": \"avo-c2\", \"type\": \"card\", \"data\": {\"card_name\": \"Packhouse\", \"col\": 4}}, {\"id\": \"avo-c3\", \"type\": \"card\", \"data\": {\"card_name\": \"Sales & stock\", \"col\": 4}}, {\"id\": \"avo-c4\", \"type\": \"card\", \"data\": {\"card_name\": \"Setup\", \"col\": 4}}]",
+ "creation": "2026-12-17 12:00:00.000000",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "leaf",
+ "idx": 0,
+ "is_hidden": 0,
+ "label": "Avocado Post Harvest",
+ "links": [
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Every day",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Goods Receipt Notes",
+   "link_count": 0,
+   "link_to": "Goods Receipt Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest Delivery Notes",
+   "link_count": 0,
+   "link_to": "Harvest Delivery Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Weight Records",
+   "link_count": 0,
+   "link_to": "Weight Record",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Pallets",
+   "link_count": 0,
+   "link_to": "Pallet Record",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Dispatch Forms",
+   "link_count": 0,
+   "link_to": "Avocado Dispatch Form",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest",
+   "link_count": 7,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Weekly Harvest Plans",
+   "link_count": 0,
+   "link_to": "Avocado Weekly Harvest Plan",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crop Estimates",
+   "link_count": 0,
+   "link_to": "Crop Estimate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crates",
+   "link_count": 0,
+   "link_to": "Crate",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Crate Allocations",
+   "link_count": 0,
+   "link_to": "Crate Allocation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Harvest Teams",
+   "link_count": 0,
+   "link_to": "Harvest Team",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Field Collections",
+   "link_count": 0,
+   "link_to": "Field Collection",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Truck Loads",
+   "link_count": 0,
+   "link_to": "Avocado Truck Load",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Packhouse",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Packing Lines",
+   "link_count": 0,
+   "link_to": "Packing Line",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Inspections",
+   "link_count": 0,
+   "link_to": "Avocado Quality Inspection",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Mass Balance",
+   "link_count": 0,
+   "link_to": "Mass Balance",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Pallet Allocations",
+   "link_count": 0,
+   "link_to": "Pallet Allocation",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sticker Runs",
+   "link_count": 0,
+   "link_to": "Avocado Stickers",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales & stock",
+   "link_count": 3,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Delivery Notes",
+   "link_count": 0,
+   "link_to": "Delivery Note",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Sales Invoices",
+   "link_count": 0,
+   "link_to": "Sales Invoice",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 1,
+   "label": "Stock Balance",
+   "link_count": 0,
+   "link_to": "Stock Balance",
+   "link_type": "Report",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Setup",
+   "link_count": 5,
+   "onboard": 0,
+   "type": "Card Break"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Settings",
+   "link_count": 0,
+   "link_to": "Avocado Post Harvest Settings",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Consignees",
+   "link_count": 0,
+   "link_to": "Avocado Consignee",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Quality Parameters",
+   "link_count": 0,
+   "link_to": "Avocado Quality Parameter",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Bays",
+   "link_count": 0,
+   "link_to": "Bay",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  },
+  {
+   "hidden": 0,
+   "is_query_report": 0,
+   "label": "Boxes",
+   "link_count": 0,
+   "link_to": "Box",
+   "link_type": "DocType",
+   "onboard": 0,
+   "type": "Link"
+  }
+ ],
+ "modified": "2026-12-17 22:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Avocado Post Harvest",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 32.0,
+ "shortcuts": [
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Dashboard",
+   "type": "URL",
+   "url": "/avocado-post-harvest",
+   "color": "Green"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "GRNs",
+   "type": "DocType",
+   "link_to": "Goods Receipt Note",
+   "color": "Grey"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Pallets",
+   "type": "DocType",
+   "link_to": "Pallet Record",
+   "color": "Grey"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Dispatch",
+   "type": "DocType",
+   "link_to": "Avocado Dispatch Form",
+   "color": "Grey"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Stickers",
+   "type": "URL",
+   "url": "/avocado-stickers",
+   "color": "Grey"
+  },
+  {
+   "doctype": "Workspace Shortcut",
+   "label": "Settings",
+   "type": "DocType",
+   "link_to": "Avocado Post Harvest Settings",
+   "color": "Grey"
+  }
+ ],
+ "title": "Avocado Post Harvest",
+ "type": "Workspace"
+}

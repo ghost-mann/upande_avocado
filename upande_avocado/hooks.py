@@ -1,5 +1,6 @@
 app_name = "upande_avocado"
 app_title = "Upande Avocado"
+app_logo_url = "/assets/upande_avocado/images/upande-avocado-logo.svg"
 app_publisher = "dev@upande.com"
 app_description = "Harvesting to dispatch of avocado"
 app_email = "dev@upande.com"
@@ -83,8 +84,16 @@ app_license = "mit"
 # ------------
 
 # before_install = "upande_avocado.install.before_install"
-after_install = "upande_avocado.stock.setup.ensure_setup"
-after_migrate = ["upande_avocado.stock.setup.ensure_setup"]
+after_install = [
+	"upande_avocado.stock.settings_seed.ensure_settings",
+	"upande_avocado.stock.setup.ensure_setup",
+	"upande_avocado.desk.ensure_desktop_icon",
+]
+after_migrate = [
+	"upande_avocado.stock.settings_seed.ensure_settings",
+	"upande_avocado.stock.setup.ensure_setup",
+	"upande_avocado.desk.ensure_desktop_icon",
+]
 
 # Uninstallation
 # ------------
