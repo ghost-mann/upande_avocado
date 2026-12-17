@@ -4,7 +4,9 @@ import frappe
 from frappe.utils import add_to_date, flt, get_datetime, getdate, now_datetime
 
 from upande_avocado.stock.entries import entries, make_entry
-from upande_avocado.stock.intake import ensure_field_batch, field_balance, grn_hdns, sync_intake
+from upande_avocado.stock.intake import (
+	ensure_field_batch, field_balance, grn_hdns, has_intake, intake_kg, sync_intake,
+)
 from upande_avocado.stock.elevate import as_system
 from upande_avocado.stock.settings import get_settings
 
@@ -43,8 +45,8 @@ def _result(grn):
 
 @as_system
 def close_grn(grn):
-	g = frappe.get_doc("Goods Receipt Note", grn)
-	if g.status == "Closed":
+	# Lock the GRN, then re-check: a supervisor close, a floor retry and the hourly job may overlap.
+	if frappe.db.get_value("Goods Receipt Note", grn, "status", for_update=True) == "Closed":
 		return _result(grn)
 	if is_stocked_grn(grn):
 		_post_close(grn)
@@ -108,6 +110,8 @@ def auto_close_idle():
 			filters={"status": "Active", "received_at": [">=", s.go_live_date]}, pluck="name"):
 		if last_activity(grn) > cutoff:
 			continue
+		if not has_intake(grn) and intake_kg(grn) <= 0:
+			continue  # never weighed: leave it open so the stock-health panel keeps showing it
 		try:
 			close_grn(grn)
 			closed.append(grn)

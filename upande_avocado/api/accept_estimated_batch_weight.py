@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.api._compat import grn_closed
+
 from upande_avocado.api._compat import payload
 
 
@@ -10,6 +12,10 @@ def accept_estimated_batch_weight():
     try:
         data = payload()
         batch_id = str(data.get("batch_id") or "").strip()
+        grn_of_batch = grn_closed(data.get("grn"), batch_id)
+        if grn_of_batch:
+            frappe.response["message"] = {"error": grn_of_batch + " is closed — intake can no longer be weighed"}
+            return
         grn = str(data.get("grn") or "").strip()
         if not batch_id:
             frappe.response["message"] = {"error": "batch_id is required"}

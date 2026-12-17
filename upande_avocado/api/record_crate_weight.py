@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.api._compat import grn_closed
+
 
 @frappe.whitelist()
 def record_crate_weight():
@@ -17,6 +19,10 @@ def record_crate_weight():
         weight_kg = float(data.get("weight_kg") or 0)
         grn = str(data.get("grn") or "").strip()
         batch_id = str(data.get("batch_id") or "").strip()
+        grn_of_batch = grn_closed(data.get("grn"), batch_id)
+        if grn_of_batch:
+            frappe.response["message"] = {"error": grn_of_batch + " is closed — intake can no longer be weighed"}
+            return
         if not crate_id or weight_kg <= 0 or not batch_id:
             frappe.response["message"] = {"error": "crate_id, weight_kg > 0 and batch_id are required"}
         else:

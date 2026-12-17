@@ -11,10 +11,23 @@ from upande_avocado.stock.settings import get_settings
 
 
 def assert_grn_open(grn):
+	"""Lock the GRN row for this transaction (two packing lines, retries, the hourly close) and
+	check it is still open after the lock is held."""
 	if not grn or not frappe.db.exists("Goods Receipt Note", grn):
 		frappe.throw(_("Pallet has no valid GRN ({0})").format(grn or "blank"), frappe.ValidationError)
-	if frappe.db.get_value("Goods Receipt Note", grn, "status") == "Closed":
+	if frappe.db.get_value("Goods Receipt Note", grn, "status", for_update=True) == "Closed":
 		frappe.throw(_("{0} is closed").format(grn), frappe.ValidationError)
+
+
+def assert_not_dispatched(pallet_name):
+	dn = frappe.db.sql(
+		"""SELECT dni.parent FROM `tabDelivery Note Item` dni WHERE dni.batch_no = %s AND dni.docstatus = 1
+		LIMIT 1""",
+		pallet_name,
+	)
+	if dn:
+		frappe.throw(_("Pallet {0} is dispatched (Delivery Note {1})").format(pallet_name, dn[0][0]),
+			frappe.ValidationError)
 
 
 def normalise_carton_type(value):
@@ -46,17 +59,18 @@ def current_location(batch_no, item_code):
 	return None, 0
 
 
-def _pack_matches(se_name, item, boxes, kg):
+def _pack_matches(se_name, item, boxes, kg, grn):
 	if not se_name or frappe.db.get_value("Stock Entry", se_name, "docstatus") != 1:
 		return False
 	rows = frappe.get_all("Stock Entry Detail", filters={"parent": se_name},
-		fields=["item_code", "qty", "is_finished_item"])
+		fields=["item_code", "qty", "is_finished_item", "batch_no"])
 	fin = [r for r in rows if r.is_finished_item]
 	src = [r for r in rows if not r.is_finished_item]
 	return (
 		len(fin) == 1 and len(src) == 1
 		and fin[0].item_code == item and flt(fin[0].qty) == flt(boxes)
 		and flt(src[0].qty, 3) == flt(kg, 3)
+		and src[0].batch_no == grn
 	)
 
 
@@ -64,7 +78,9 @@ def _pack_matches(se_name, item, boxes, kg):
 def post_pallet(pallet_name):
 	"""Post (or re-post after a change) the pallet's Repack. Returns the Pack entry name."""
 	s = get_settings()
+	frappe.db.get_value("Pallet Record", pallet_name, "name", for_update=True)
 	p = frappe.get_doc("Pallet Record", pallet_name)
+	assert_not_dispatched(p.name)
 	grn = pallet_grn(p)
 	assert_grn_open(grn)
 	sync_intake(grn)
@@ -76,7 +92,7 @@ def post_pallet(pallet_name):
 	ctype, item = carton_item(p)
 	target = p.cold_room or s.packed_warehouse
 
-	if _pack_matches(p.stock_entry, item, p.box_count, p.net_weight_kg):
+	if _pack_matches(p.stock_entry, item, p.box_count, p.net_weight_kg, grn):
 		move_pallet(p.name, target)
 		return p.stock_entry
 	# Changed (or first time): undo everything this pallet posted, newest first, then post fresh.
@@ -113,8 +129,9 @@ def post_pallet(pallet_name):
 @as_system
 def move_pallet(pallet_name, cold_room):
 	"""Transfer the pallet's cartons into `cold_room`. None when nothing to move."""
-	if not cold_room or not frappe.db.get_value("Pallet Record", pallet_name, "stock_entry"):
+	if not cold_room or not frappe.db.get_value("Pallet Record", pallet_name, "stock_entry", for_update=True):
 		return None
+	assert_not_dispatched(pallet_name)
 	p = frappe.get_doc("Pallet Record", pallet_name)
 	_, item = carton_item(p)
 	wh, qty = current_location(p.name, item)

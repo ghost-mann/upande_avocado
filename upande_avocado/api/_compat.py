@@ -23,3 +23,11 @@ def payload():
         except Exception:
             data = {}
     return data or dict(frappe.form_dict or {})
+
+
+def grn_closed(grn, hdn):
+    """The GRN name if the GRN (given, or the HDN's) is Closed, else None."""
+    grn = str(grn or "").strip() or (frappe.db.get_value("Harvest Delivery Note", hdn, "grn_number") if hdn else None)
+    if grn and frappe.db.get_value("Goods Receipt Note", grn, "status") == "Closed":
+        return grn
+    return None

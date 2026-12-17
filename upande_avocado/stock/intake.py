@@ -63,10 +63,15 @@ def post_intake_receipt(grn):
 	pallets have used the fruit. Returns the latest Intake entry.
 	"""
 	s = get_settings()
+	frappe.db.get_value("Goods Receipt Note", grn, "name", for_update=True)  # serialise per GRN
 	weighed = intake_kg(grn)
 	if weighed <= 0:
 		frappe.throw(_("No intake weights recorded for {0}").format(grn), frappe.ValidationError)
 	delta = flt(weighed - received_kg(grn), 3)
+	if delta < 0:
+		# Weights went down after fruit was packed: issue only what is still in the GRN's batch;
+		# the GRN close nets out the rest (it shows as gain), so packing is never blocked.
+		delta = -min(abs(delta), field_balance(grn))
 	if abs(delta) < 0.001:
 		latest = frappe.get_all(
 			"Stock Entry",
