@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 from upande_avocado.api._compat import grn_closed
 
 from upande_avocado.api._compat import payload
@@ -20,11 +22,7 @@ def accept_estimated_batch_weight():
         if not batch_id:
             frappe.response["message"] = {"error": "batch_id is required"}
         else:
-            avg_kg = 18.0
-            settings_name = "Sticker Calculation Settings"
-            if frappe.db.exists("Sticker Calculation Settings", settings_name):
-                sd = frappe.get_doc("Sticker Calculation Settings", settings_name)
-                avg_kg = float(sd.get("avg_crate_weight_kg") or 18.0)
+            avg_kg = get_settings().avg_crate_weight_kg
             crates = frappe.get_all(
                 "Crate Allocation",
                 filters={"batch_id_ref": batch_id},

@@ -2,27 +2,15 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 
 @frappe.whitelist()
 def get_sticker_settings():
     try:
-        avg_kg = 18.0
-        reject_pct = 20.0
-        name = "Sticker Calculation Settings"
-        if frappe.db.exists("Sticker Calculation Settings", name):
-            d = frappe.get_doc("Sticker Calculation Settings", name)
-            avg_kg = float(d.get("avg_crate_weight_kg") or 18.0)
-            reject_pct = float(d.get("reject_pct") or 20.0)
-        else:
-            rows = frappe.get_all(
-                "Sticker Calculation Settings",
-                fields=["name", "avg_crate_weight_kg", "reject_pct"],
-                limit=1
-            )
-            if rows:
-                r = rows[0]
-                avg_kg = float(r.get("avg_crate_weight_kg") or 18.0)
-                reject_pct = float(r.get("reject_pct") or 20.0)
+        s = get_settings()
+        avg_kg = s.avg_crate_weight_kg
+        reject_pct = s.reject_pct
         frappe.response["message"] = {
             "avg_crate_weight_kg": avg_kg,
             "reject_pct": reject_pct

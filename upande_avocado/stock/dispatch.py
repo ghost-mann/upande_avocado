@@ -76,7 +76,7 @@ def on_submit(doc, method=None):
 		frappe.throw(_("Link the Sales Order (proforma) before submitting the dispatch form"),
 			frappe.ValidationError)
 	if not get_settings().cogs_account:
-		frappe.throw(_("Set the cost of sales account in Avocado Stock Settings before dispatching"),
+		frappe.throw(_("Set the cost of sales account in Avocado Post Harvest Settings before dispatching"),
 			frappe.ValidationError)
 	loaded = _loaded_pallets(doc)
 	_adjust_sales_order(doc.sales_order, loaded)

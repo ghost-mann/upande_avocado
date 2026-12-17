@@ -14,7 +14,7 @@ REJECT_ITEM = "Hass Avocado Reject"
 
 class TestAvocadoGrnClose(IntegrationTestCase):
 	def setUp(self):
-		frappe.db.set_single_value("Avocado Stock Settings", "go_live_date", add_to_date(now_datetime(), days=-3))
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "go_live_date", add_to_date(now_datetime(), days=-3))
 
 	def test_close_posts_rejects_and_shrinkage(self):
 		grn, hdns = make_grn_with_hdns([500, 500])

@@ -1,8 +1,8 @@
-# Copyright (c) 2026, dev@upande.com and contributors
+# Copyright (c) 2026, Upande and contributors
 # For license information, please see license.txt
 
 from frappe.model.document import Document
 
 
-class AvocadoStockSettings(Document):
+class AvocadoBlockPlantingYear(Document):
 	pass

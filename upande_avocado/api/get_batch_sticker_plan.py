@@ -2,6 +2,8 @@
 
 import frappe
 
+from upande_avocado.stock.settings import get_settings
+
 
 @frappe.whitelist()
 def get_batch_sticker_plan():
@@ -25,19 +27,11 @@ def get_batch_sticker_plan():
                 frappe.response["message"] = {"error": "This batch has no GRN yet. Receive the batch first."}
             else:
                 crate_count = frappe.db.count("Crate Allocation", {"batch_id_ref": batch_id})
-                settings = frappe.db.get_value(
-                    "Sticker Calculation Settings", "Sticker Calculation Settings",
-                    ["avg_crate_weight_kg", "reject_pct"], as_dict=True,
-                ) or {}
-                avg_kg = float(settings.get("avg_crate_weight_kg") or 18)
-                reject_pct = float(settings.get("reject_pct") or 20)
-                sizes = frappe.db.sql(
-                    """SELECT label, box_weight_kg, allocation_pct
-                       FROM `tabSticker Box Allocation`
-                       WHERE parent = 'Sticker Calculation Settings'
-                       ORDER BY idx""",
-                    as_dict=True,
-                )
+                st = get_settings()
+                avg_kg = st.avg_crate_weight_kg
+                reject_pct = st.reject_pct
+                sizes = [frappe._dict(label=b.label, box_weight_kg=b.box_weight_kg, allocation_pct=b.allocation_pct)
+                         for b in st.box_sizes]
                 actual_kg = float(hdn.total_incoming_kg or 0)
                 if actual_kg > 0:
                     incoming_kg = actual_kg

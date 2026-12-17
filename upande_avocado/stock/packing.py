@@ -39,6 +39,8 @@ def carton_item(pallet):
 	ctype = normalise_carton_type(pallet.carton_type)
 	if ctype not in s.carton_items:
 		ctype = s.default_carton_type
+	if not ctype or ctype not in s.carton_items:
+		frappe.throw(_("Add carton types in Avocado Post Harvest Settings first"), frappe.ValidationError)
 	return ctype, s.carton_items[ctype]
 
 

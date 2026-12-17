@@ -11,14 +11,14 @@ from frappe.utils import now_datetime
 from frappe.utils.pdf import get_pdf
 
 
-SETTINGS_NAME = "Sticker Calculation Settings"
+SETTINGS_NAME = "Avocado Post Harvest Settings"
 DEFAULT_AVG_KG = 18.0
 DEFAULT_REJECT_PCT = 20.0
 
 
 @frappe.whitelist()
 def mint_batch_box_stickers(batch_id: str) -> dict:
-	"""Compute box counts from Sticker Calculation Settings, mint Avocado
+	"""Compute box counts from Avocado Post Harvest Settings, mint Avocado
 	Stickers (which fires the existing 'Before Submit' hook to create real
 	Box records), render a multi-page PDF of QR labels, and attach it to the
 	Harvest Batch.
@@ -36,7 +36,7 @@ def mint_batch_box_stickers(batch_id: str) -> dict:
 
 	avg_kg, reject_pct, box_sizes = _load_settings()
 	if not box_sizes:
-		frappe.throw(frappe._("No box sizes configured in Sticker Calculation Settings"))
+		frappe.throw(frappe._("No box sizes configured in Avocado Post Harvest Settings"))
 
 	actual_kg = float(batch.get("total_incoming_kg") or 0)
 	if actual_kg > 0:
@@ -79,11 +79,13 @@ def _load_settings():
 	avg_kg = DEFAULT_AVG_KG
 	reject_pct = DEFAULT_REJECT_PCT
 	sizes = []
-	if frappe.db.exists("Sticker Calculation Settings", SETTINGS_NAME):
-		sd = frappe.get_doc("Sticker Calculation Settings", SETTINGS_NAME)
-		avg_kg = float(sd.get("avg_crate_weight_kg") or DEFAULT_AVG_KG)
-		reject_pct = float(sd.get("reject_pct") or DEFAULT_REJECT_PCT)
-		for r in sd.get("box_sizes") or []:
+	from upande_avocado.stock.settings import get_settings
+
+	sd = get_settings()
+	if sd:
+		avg_kg = float(sd.avg_crate_weight_kg or DEFAULT_AVG_KG)
+		reject_pct = float(sd.reject_pct or DEFAULT_REJECT_PCT)
+		for r in sd.box_sizes or []:
 			bw = float(r.get("box_weight_kg") or 0)
 			ap = float(r.get("allocation_pct") or 0)
 			if bw > 0 and ap > 0:

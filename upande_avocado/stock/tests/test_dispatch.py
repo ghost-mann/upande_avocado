@@ -19,7 +19,7 @@ class TestAvocadoDispatch(IntegrationTestCase):
 			if frappe.get_meta("Sales Order").get_field(f):
 				make_property_setter("Sales Order", f, "reqd", 0, "Check", validate_fields_for_doctype=False)
 		self.addCleanup(frappe.clear_cache, doctype="Sales Order")
-		frappe.db.set_single_value("Avocado Stock Settings", "cogs_account", "ECE Factory Inputs - KL")
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "cogs_account", "ECE Factory Inputs - KL")
 		self.grn, hdns = make_grn_with_hdns([1000])
 		self.p1 = make_pallet(self.grn, hdns[0], 60, 240, cold_room=ROOM1)
 		self.p2 = make_pallet(self.grn, hdns[0], 50, 200, cold_room=ROOM1)
@@ -100,7 +100,7 @@ class TestProformaPrint(IntegrationTestCase):
 	def test_proforma_renders_from_sales_order(self):
 		from upande_avocado.stock.setup import PROFORMA_PRINT_FORMAT
 
-		frappe.db.set_single_value("Avocado Stock Settings", "cogs_account", "ECE Factory Inputs - KL")
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "cogs_account", "ECE Factory Inputs - KL")
 		from frappe.custom.doctype.property_setter.property_setter import make_property_setter
 
 		for f in ("custom_consignee", "custom_order_name"):

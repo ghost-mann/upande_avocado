@@ -3,7 +3,7 @@
 Packhouse staff (Loading Clerk, Packhouse Receiver; Accounts User on dispatch) hold no stock
 roles, and ERPNext builds Serial and Batch Bundles with its own permission checks even when
 the Stock Entry skips them. So the posting runs as Administrator — but only for users holding
-one of POSTING_ROLES, and without frappe.set_user(): that call empties the live session
+one of the posting roles in the settings, and without frappe.set_user(): that call empties the live session
 (sid, csrf token, expiry) and form_dict, which would log a cookie user out after the request.
 The real user is written into each entry's remarks.
 """
@@ -14,10 +14,12 @@ from functools import wraps
 import frappe
 from frappe import _
 
-POSTING_ROLES = {
-	"Loading Clerk", "Packhouse Receiver", "Packhouse inspector", "Assistant Packhouse Manager",
-	"Accounts User", "Accounts Manager", "Stock User", "Stock Manager", "System Manager",
-}
+def posting_roles():
+	"""Roles from Avocado Post Harvest Settings > Access; System Manager always allowed."""
+	from upande_avocado.stock.settings import get_settings
+	from upande_avocado.stock.settings_seed import POSTING_ROLES
+
+	return (get_settings().posting_roles or set(POSTING_ROLES)) | {"System Manager"}
 
 _SWAPPED = ("session", "form_dict", "user_perms", "role_permissions", "cache", "new_doc_templates")
 
@@ -32,7 +34,7 @@ def as_system(fn):
 		user = frappe.session.user
 		if user == "Administrator":
 			return fn(*args, **kwargs)
-		if not POSTING_ROLES.intersection(frappe.get_roles(user)):
+		if not posting_roles().intersection(frappe.get_roles(user)):
 			frappe.throw(_("You are not allowed to post avocado stock"), frappe.PermissionError)
 		saved = {k: getattr(frappe.local, k, None) for k in _SWAPPED}
 		elevated = frappe._dict(copy.deepcopy(dict(saved["session"] or {})))

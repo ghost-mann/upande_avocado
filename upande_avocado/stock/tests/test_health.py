@@ -9,7 +9,7 @@ from upande_avocado.stock.tests.utils import make_grn_with_hdns
 
 class TestAvocadoStockHealth(IntegrationTestCase):
 	def setUp(self):
-		frappe.db.set_single_value("Avocado Stock Settings", "go_live_date", add_days(today(), -3))
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "go_live_date", add_days(today(), -3))
 
 	def test_health_lists_grn_without_intake(self):
 		grn, _ = make_grn_with_hdns([100])
@@ -26,7 +26,7 @@ class TestAvocadoStockHealth(IntegrationTestCase):
 		self.assertIn(pid, [r["name"] for r in stock_health()["pallets_without_entry"]])
 
 	def test_health_empty_without_go_live(self):
-		frappe.db.set_single_value("Avocado Stock Settings", "go_live_date", None)
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "go_live_date", None)
 		make_grn_with_hdns([100])
 		self.assertEqual(stock_health()["grns_without_intake"], [])
 

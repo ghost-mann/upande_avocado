@@ -50,15 +50,13 @@
 <div class="page">
 
 {# Load export settings #}
-{%- set cfg_name = pi.export_settings or 'KAITET TEA ESTATE(1977) LTD' -%}
-{%- set cfg_row = frappe.db.sql("""
-    SELECT company_display_name, incorporated_in, pin_no, vat_no,
-        exporter_code, customs_no, po_box, city, country, phone, email,
-        affa_hcd_license, certification_status, ggn, authorized_by,
-        default_customs_tariff, default_place_of_receipt,
-        default_port_of_loading, default_port_of_entry
-    FROM `tabAvocado Export Settings` WHERE name = %(name)s LIMIT 1
-""", {'name': cfg_name}, as_dict=True) -%}
+{#- exporter details: Avocado Post Harvest Settings > Export papers -#}
+{%- set cfg_fields = ["company_display_name", "incorporated_in", "pin_no", "vat_no", "exporter_code", "customs_no",
+    "po_box", "city", "country", "phone", "email", "affa_hcd_license", "certification_status", "ggn", "authorized_by",
+    "default_customs_tariff", "default_place_of_receipt", "default_port_of_loading", "default_port_of_entry"] -%}
+{%- set cfg_cols = [] -%}
+{%- for f in cfg_fields -%}{%- set _ = cfg_cols.append("MAX(CASE WHEN field='" ~ f ~ "' THEN value END) AS " ~ f) -%}{%- endfor -%}
+{%- set cfg_row = frappe.db.sql("SELECT " ~ cfg_cols | join(", ") ~ " FROM `tabSingles` WHERE doctype='Avocado Post Harvest Settings'", as_dict=True) -%}
 {%- set cfg = cfg_row[0] if cfg_row else {} -%}
 
 {# Notify party comes straight from the invoice - single source of truth #}

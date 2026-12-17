@@ -1,0 +1,59 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "carton_code",
+  "kg_per_carton",
+  "item",
+  "is_default"
+ ],
+ "fields": [
+  {
+   "fieldname": "carton_code",
+   "fieldtype": "Data",
+   "label": "Carton type",
+   "reqd": 1,
+   "in_list_view": 1,
+   "description": "As written on pallets, e.g. 4kg"
+  },
+  {
+   "fieldname": "kg_per_carton",
+   "fieldtype": "Float",
+   "label": "Kg per carton",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "item",
+   "fieldtype": "Link",
+   "label": "Stock item",
+   "options": "Item",
+   "reqd": 1,
+   "in_list_view": 1
+  },
+  {
+   "fieldname": "is_default",
+   "fieldtype": "Check",
+   "label": "Default",
+   "in_list_view": 1
+  }
+ ],
+ "istable": 1,
+ "issingle": 0,
+ "editable_grid": 1,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Avocado Carton Type",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 0,
+ "permissions": []
+}

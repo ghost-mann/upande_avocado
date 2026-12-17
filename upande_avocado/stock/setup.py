@@ -3,14 +3,16 @@
 import frappe
 from frappe.custom.doctype.custom_field.custom_field import create_custom_fields
 
+from upande_avocado.stock.settings import SETTINGS
+
 COMPANY = "Kaitet Ltd."
 PARENT_WAREHOUSE = "Lokitela - KL"
 
 ITEMS = [
 	# (item_code, uom, has_batch_no, settings field)
 	("Hass Avocado Field", "Kg", 1, "field_item"),
-	("Hass Avocado 4kg Carton", "Carton", 1, "carton_item_4kg"),
-	("Hass Avocado 10kg Carton", "Carton", 1, "carton_item_10kg"),
+	("Hass Avocado 4kg Carton", "Carton", 1, None),
+	("Hass Avocado 10kg Carton", "Carton", 1, None),
 	("Hass Avocado Reject", "Kg", 0, "reject_item"),
 ]
 
@@ -60,25 +62,29 @@ def ensure_setup():
 	if not frappe.db.exists("Company", COMPANY):
 		return  # not a Kaitet site
 	_ensure_uom("Carton")
-	settings = frappe.get_doc("Avocado Stock Settings")
+	settings = frappe.get_single(SETTINGS)
 	for code, uom, batched, key in ITEMS:
 		_ensure_item(code, uom, batched)
-		if not settings.get(key):
+		if key and not settings.get(key):
 			settings.set(key, code)
+	if not settings.carton_types:
+		for code, kg in (("4kg", 4), ("10kg", 10)):
+			settings.append("carton_types", {"carton_code": code, "kg_per_carton": kg, "is_default": int(code == "4kg"),
+				"item": f"Hass Avocado {code} Carton"})
 	abbr = frappe.db.get_value("Company", COMPANY, "abbr")
 	for wname, key, preferred in WAREHOUSES:
 		if settings.get(key):
 			continue
 		existing = [f"{p} - {abbr}" for p in preferred if frappe.db.exists("Warehouse", f"{p} - {abbr}")]
 		settings.set(key, existing[0] if existing else _ensure_warehouse(wname, abbr))
-	for code, _uom, _b, key in ITEMS:
-		_ensure_item_default(settings.get(key), settings.packed_warehouse)
+	for code, _uom, _b, _key in ITEMS:
+		_ensure_item_default(code, settings.packed_warehouse)
+	for row in settings.carton_types:
+		_ensure_item_default(row.item, settings.packed_warehouse)
 	# A Single never saved picks up the user's default company (e.g. "Kaitet Group"); the
 	# settings company must be the one that owns the avocado warehouses.
 	if frappe.db.get_value("Warehouse", settings.intake_warehouse, "company") != settings.company:
 		settings.company = frappe.db.get_value("Warehouse", settings.intake_warehouse, "company")
-	if not settings.default_carton_type:
-		settings.default_carton_type = "4kg"
 	if not settings.auto_close_idle_hours:
 		settings.auto_close_idle_hours = 48
 	if not settings.shrinkage_account:
@@ -93,6 +99,7 @@ def ensure_setup():
 			"Company", COMPANY, "cost_center"
 		)
 	settings.flags.ignore_permissions = True
+	settings.flags.ignore_mandatory = True
 	settings.save()
 	_ensure_custom_fields()
 	_ensure_print_format()

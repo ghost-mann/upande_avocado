@@ -1,0 +1,533 @@
+{
+ "actions": [],
+ "creation": "2026-12-17 12:00:00.000000",
+ "doctype": "DocType",
+ "engine": "InnoDB",
+ "field_order": [
+  "company_tab",
+  "company",
+  "farm",
+  "cb1",
+  "business_unit",
+  "go_live_date",
+  "stock_tab",
+  "field_item",
+  "reject_item",
+  "auto_close_idle_hours",
+  "cb2",
+  "intake_warehouse",
+  "packed_warehouse",
+  "reject_warehouse",
+  "sb_acc",
+  "cost_center",
+  "cb3",
+  "shrinkage_account",
+  "cogs_account",
+  "cartons_tab",
+  "carton_types",
+  "count_sizes",
+  "rooms_tab",
+  "cold_rooms",
+  "planting_years",
+  "stickers_tab",
+  "avg_crate_weight_kg",
+  "reject_pct",
+  "box_sizes",
+  "sb_pref",
+  "crate_prefix",
+  "crate_pad",
+  "cb4",
+  "pallet_prefix",
+  "pallet_pad",
+  "cb5",
+  "bay_prefix",
+  "bay_pad",
+  "export_tab",
+  "exporter_section",
+  "company_display_name",
+  "incorporated_in",
+  "pin_no",
+  "vat_no",
+  "exporter_code",
+  "customs_no",
+  "col_break_1",
+  "po_box",
+  "city",
+  "country",
+  "phone",
+  "email",
+  "certifications_section",
+  "affa_hcd_license",
+  "certification_status",
+  "ggn",
+  "col_break_2",
+  "authorized_by",
+  "customer_section",
+  "customer_vat_field",
+  "customer_eori_field",
+  "shipment_defaults_section",
+  "default_customs_tariff",
+  "default_place_of_receipt",
+  "col_break_3",
+  "default_port_of_loading",
+  "default_port_of_entry",
+  "access_tab",
+  "posting_roles",
+  "dashboard_tab",
+  "refresh_seconds",
+  "cold_room_warn_pct",
+  "cb6",
+  "daily_crate_target",
+  "daily_kg_target"
+ ],
+ "fields": [
+  {
+   "fieldname": "company_tab",
+   "fieldtype": "Tab Break",
+   "label": "Company & farm"
+  },
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "options": "Company"
+  },
+  {
+   "fieldname": "farm",
+   "fieldtype": "Link",
+   "label": "Farm",
+   "options": "Farm"
+  },
+  {
+   "fieldname": "cb1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "business_unit",
+   "fieldtype": "Data",
+   "label": "Business unit",
+   "description": "Business unit on avocado Sales Orders, e.g. Lokitela Orchards"
+  },
+  {
+   "fieldname": "go_live_date",
+   "fieldtype": "Date",
+   "label": "Stock go-live date",
+   "description": "GRNs received from this date post stock; auto-close and stock health apply from it"
+  },
+  {
+   "fieldname": "stock_tab",
+   "fieldtype": "Tab Break",
+   "label": "Stock & accounts"
+  },
+  {
+   "fieldname": "field_item",
+   "fieldtype": "Link",
+   "label": "Field fruit item (kg)",
+   "options": "Item"
+  },
+  {
+   "fieldname": "reject_item",
+   "fieldtype": "Link",
+   "label": "Reject item (kg)",
+   "options": "Item"
+  },
+  {
+   "fieldname": "auto_close_idle_hours",
+   "fieldtype": "Int",
+   "label": "Close a GRN after idle hours",
+   "default": "48"
+  },
+  {
+   "fieldname": "cb2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "intake_warehouse",
+   "fieldtype": "Link",
+   "label": "Intake warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "packed_warehouse",
+   "fieldtype": "Link",
+   "label": "Packed warehouse (no cold room yet)",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "reject_warehouse",
+   "fieldtype": "Link",
+   "label": "Reject warehouse",
+   "options": "Warehouse"
+  },
+  {
+   "fieldname": "sb_acc",
+   "fieldtype": "Section Break",
+   "label": "Accounts"
+  },
+  {
+   "fieldname": "cost_center",
+   "fieldtype": "Link",
+   "label": "Cost centre",
+   "options": "Cost Center"
+  },
+  {
+   "fieldname": "cb3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "shrinkage_account",
+   "fieldtype": "Link",
+   "label": "Shrinkage / gain account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cogs_account",
+   "fieldtype": "Link",
+   "label": "Cost of sales account",
+   "options": "Account"
+  },
+  {
+   "fieldname": "cartons_tab",
+   "fieldtype": "Tab Break",
+   "label": "Cartons & sizes"
+  },
+  {
+   "fieldname": "carton_types",
+   "fieldtype": "Table",
+   "label": "Carton types",
+   "options": "Avocado Carton Type",
+   "description": "One row per carton packed; tick the default used when a pallet gives no type"
+  },
+  {
+   "fieldname": "count_sizes",
+   "fieldtype": "Table",
+   "label": "Count sizes",
+   "options": "Avocado Count Size"
+  },
+  {
+   "fieldname": "rooms_tab",
+   "fieldtype": "Tab Break",
+   "label": "Cold rooms & harvest"
+  },
+  {
+   "fieldname": "cold_rooms",
+   "fieldtype": "Table",
+   "label": "Cold rooms",
+   "options": "Avocado Cold Room Setting"
+  },
+  {
+   "fieldname": "planting_years",
+   "fieldtype": "Table",
+   "label": "Block planting years",
+   "options": "Avocado Block Planting Year",
+   "description": "Rules for the planting year of a block, matched on the start of its name; the highest From block number that fits wins"
+  },
+  {
+   "fieldname": "stickers_tab",
+   "fieldtype": "Tab Break",
+   "label": "Stickers"
+  },
+  {
+   "fieldname": "avg_crate_weight_kg",
+   "fieldtype": "Float",
+   "label": "Average crate weight (kg)",
+   "default": "18"
+  },
+  {
+   "fieldname": "reject_pct",
+   "fieldtype": "Percent",
+   "label": "Expected reject %",
+   "default": "20"
+  },
+  {
+   "fieldname": "box_sizes",
+   "fieldtype": "Table",
+   "label": "Box sizes",
+   "options": "Sticker Box Allocation"
+  },
+  {
+   "fieldname": "sb_pref",
+   "fieldtype": "Section Break",
+   "label": "Sticker ID prefixes"
+  },
+  {
+   "fieldname": "crate_prefix",
+   "fieldtype": "Data",
+   "label": "Crate prefix",
+   "default": "CR"
+  },
+  {
+   "fieldname": "crate_pad",
+   "fieldtype": "Int",
+   "label": "Crate digits",
+   "default": "5"
+  },
+  {
+   "fieldname": "cb4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pallet_prefix",
+   "fieldtype": "Data",
+   "label": "Pallet prefix",
+   "default": "PAL"
+  },
+  {
+   "fieldname": "pallet_pad",
+   "fieldtype": "Int",
+   "label": "Pallet digits",
+   "default": "5"
+  },
+  {
+   "fieldname": "cb5",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "bay_prefix",
+   "fieldtype": "Data",
+   "label": "Bay prefix",
+   "default": "BAY"
+  },
+  {
+   "fieldname": "bay_pad",
+   "fieldtype": "Int",
+   "label": "Bay digits",
+   "default": "4"
+  },
+  {
+   "fieldname": "export_tab",
+   "fieldtype": "Tab Break",
+   "label": "Export papers"
+  },
+  {
+   "fieldname": "exporter_section",
+   "fieldtype": "Section Break",
+   "label": "Exporter Identity"
+  },
+  {
+   "fieldname": "company_display_name",
+   "fieldtype": "Data",
+   "in_list_view": 1,
+   "label": "Company Display Name",
+   "unique": 1
+  },
+  {
+   "fieldname": "incorporated_in",
+   "fieldtype": "Data",
+   "label": "Incorporated In"
+  },
+  {
+   "fieldname": "pin_no",
+   "fieldtype": "Data",
+   "label": "PIN No"
+  },
+  {
+   "fieldname": "vat_no",
+   "fieldtype": "Data",
+   "label": "VAT No"
+  },
+  {
+   "fieldname": "exporter_code",
+   "fieldtype": "Data",
+   "label": "Exporter Code No"
+  },
+  {
+   "fieldname": "customs_no",
+   "fieldtype": "Data",
+   "label": "Customs No"
+  },
+  {
+   "fieldname": "col_break_1",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "po_box",
+   "fieldtype": "Data",
+   "label": "P.O. Box"
+  },
+  {
+   "fieldname": "city",
+   "fieldtype": "Data",
+   "label": "City"
+  },
+  {
+   "fieldname": "country",
+   "fieldtype": "Data",
+   "label": "Country"
+  },
+  {
+   "fieldname": "phone",
+   "fieldtype": "Data",
+   "label": "Phone"
+  },
+  {
+   "fieldname": "email",
+   "fieldtype": "Data",
+   "label": "Email"
+  },
+  {
+   "fieldname": "certifications_section",
+   "fieldtype": "Section Break",
+   "label": "Certifications & Licenses"
+  },
+  {
+   "fieldname": "affa_hcd_license",
+   "fieldtype": "Data",
+   "label": "AFFA HCD Export License No"
+  },
+  {
+   "fieldname": "certification_status",
+   "fieldtype": "Data",
+   "label": "Certification Status"
+  },
+  {
+   "fieldname": "ggn",
+   "fieldtype": "Data",
+   "label": "GGN"
+  },
+  {
+   "fieldname": "col_break_2",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "authorized_by",
+   "fieldtype": "Data",
+   "label": "Authorized By (Print)"
+  },
+  {
+   "fieldname": "customer_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Fields"
+  },
+  {
+   "default": "custom_vat_no",
+   "fieldname": "customer_vat_field",
+   "fieldtype": "Data",
+   "label": "Customer VAT Fieldname"
+  },
+  {
+   "default": "custom_eori_no",
+   "fieldname": "customer_eori_field",
+   "fieldtype": "Data",
+   "label": "Customer EORI Fieldname"
+  },
+  {
+   "fieldname": "shipment_defaults_section",
+   "fieldtype": "Section Break",
+   "label": "Shipment Defaults"
+  },
+  {
+   "default": "0804.40.00",
+   "fieldname": "default_customs_tariff",
+   "fieldtype": "Data",
+   "label": "Default Customs Tariff No"
+  },
+  {
+   "fieldname": "default_place_of_receipt",
+   "fieldtype": "Data",
+   "label": "Default Place of Receipt"
+  },
+  {
+   "fieldname": "col_break_3",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "default_port_of_loading",
+   "fieldtype": "Data",
+   "label": "Default Port of Loading"
+  },
+  {
+   "fieldname": "default_port_of_entry",
+   "fieldtype": "Data",
+   "label": "Default Port of Entry"
+  },
+  {
+   "fieldname": "access_tab",
+   "fieldtype": "Tab Break",
+   "label": "Access"
+  },
+  {
+   "fieldname": "posting_roles",
+   "fieldtype": "Table MultiSelect",
+   "label": "Roles that may post avocado stock",
+   "options": "Avocado Posting Role",
+   "description": "Packhouse staff with one of these roles can weigh, pack, move, close and dispatch; the stock entries are posted with system rights and name the user"
+  },
+  {
+   "fieldname": "dashboard_tab",
+   "fieldtype": "Tab Break",
+   "label": "Dashboard"
+  },
+  {
+   "fieldname": "refresh_seconds",
+   "fieldtype": "Int",
+   "label": "Refresh every (seconds)",
+   "default": "60"
+  },
+  {
+   "fieldname": "cold_room_warn_pct",
+   "fieldtype": "Percent",
+   "label": "Warn when a cold room is fuller than",
+   "default": "85"
+  },
+  {
+   "fieldname": "cb6",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "daily_crate_target",
+   "fieldtype": "Int",
+   "label": "Daily crate target"
+  },
+  {
+   "fieldname": "daily_kg_target",
+   "fieldtype": "Float",
+   "label": "Daily kg target"
+  }
+ ],
+ "istable": 0,
+ "issingle": 1,
+ "editable_grid": 0,
+ "index_web_pages_for_search": 0,
+ "links": [],
+ "modified": "2026-12-17 12:00:00.000000",
+ "modified_by": "Administrator",
+ "module": "Upande Avocado",
+ "name": "Avocado Post Harvest Settings",
+ "owner": "Administrator",
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1,
+ "permissions": [
+  {
+   "role": "System Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1,
+   "print": 1,
+   "email": 1,
+   "share": 1
+  },
+  {
+   "role": "Assistant Packhouse Manager",
+   "read": 1,
+   "write": 1,
+   "create": 1
+  },
+  {
+   "role": "Accounts User",
+   "read": 1
+  },
+  {
+   "role": "Loading Clerk",
+   "read": 1
+  },
+  {
+   "role": "Packhouse Receiver",
+   "read": 1
+  }
+ ],
+ "description": "Everything avocado post-harvest reads: company, stock, cartons, sizes, cold rooms, stickers, export papers, access and the dashboard."
+}

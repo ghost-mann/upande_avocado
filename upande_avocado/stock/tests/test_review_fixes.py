@@ -86,7 +86,7 @@ class TestDispatchedPallet(IntegrationTestCase):
 			if frappe.get_meta("Sales Order").get_field(f):
 				make_property_setter("Sales Order", f, "reqd", 0, "Check", validate_fields_for_doctype=False)
 		self.addCleanup(frappe.clear_cache, doctype="Sales Order")
-		frappe.db.set_single_value("Avocado Stock Settings", "cogs_account", "ECE Factory Inputs - KL")
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "cogs_account", "ECE Factory Inputs - KL")
 		grn, hdns = make_grn_with_hdns([1000])
 		pid = make_pallet(grn, hdns[0], 10, 40, cold_room=ROOM1)
 		make_dispatch_form(make_sales_order({"Hass Avocado 4kg Carton": (10, 7)}), [pid]).submit()
@@ -120,7 +120,7 @@ class TestAutoCloseNeedsIntake(IntegrationTestCase):
 	def test_unweighed_grn_stays_open(self):
 		from upande_avocado.stock.grn_close import auto_close_idle
 
-		frappe.db.set_single_value("Avocado Stock Settings", "go_live_date", add_to_date(now_datetime(), days=-3))
+		frappe.db.set_single_value("Avocado Post Harvest Settings", "go_live_date", add_to_date(now_datetime(), days=-3))
 		grn, _ = make_grn_with_hdns([])
 		frappe.db.set_value("Goods Receipt Note", grn, "received_at", add_to_date(now_datetime(), hours=-49))
 		self.assertNotIn(grn, auto_close_idle())
