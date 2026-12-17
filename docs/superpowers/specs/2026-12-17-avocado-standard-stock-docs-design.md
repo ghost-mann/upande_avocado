@@ -295,3 +295,32 @@ nothing is hard-coded and a second farm/packhouse is a settings change.
   request/response shapes; added response keys are fine).
 - Tests: per step, in rollback, on kaitet.local, as the packhouse user
   (not Administrator).
+
+## Go-live checklist (added after the build, 2026-12-17)
+
+Found while building and testing against live v16 (read-only checks):
+
+1. **Avocado Stock Settings** — after deploy + migrate, set:
+   - `go_live_date` (stock posting, health panel and auto-close only apply from this date;
+     auto-close does nothing until it is set),
+   - `cogs_account` — live Kaitet Ltd. has **no default expense account**; Delivery Notes are
+     refused until this is chosen (zero-valued, so it posts nothing, but ERPNext requires it),
+   - check `cost_center` and `shrinkage_account` (live company has no default cost centre or
+     stock adjustment account; setup picks `Avocado Packhouse - KL` / `Stock Adjustment - KL`
+     when they exist),
+   - warehouses: setup reuses live's `Avocado Packhouse Receiving` (intake), `Avocado Packhouse
+     Grading` (packed, no cold room yet), `Avocado Packhouse Non Export` (rejects). Change if wrong.
+2. **Existing "Hass Avocado" stock on live** — one Stock Entry (MAT-STE-2026-100217022,
+   2026-08-06) received 994,266 kg of item `Hass Avocado` into `General Store Avocado Packhouse - KL`;
+   48 Delivery Notes (Aug 6–30) took out 121,954 kg. About 872 t still shows in stock. The new flow
+   does not touch it; decide whether to write it off or keep using that item for local sales.
+3. **Warehouse tree slowness** (kaitet.local; check live) — `Lokitela/Endebess/Saboti - KL` sit
+   under a Karen Roses parent with no account, which makes ERPNext rebuild the whole warehouse
+   tree (~8 s) on every Kaitet Ltd. stock posting. Setting an account on those three warehouses
+   (or moving them under a KL root) stops it.
+4. Who submits Dispatch Forms on v15: Accounts Users (koskey@, ewachira@). Stock posting runs with
+   system rights (the floor/accounts user is written in each entry's remarks), so no stock roles
+   need to be given to packhouse staff.
+5. Sales Orders for avocado: set `Sales Order Type = Avocados`, Business Unit `Lokitela Orchards`,
+   one SO per container with a price line per carton type (4 kg, 10 kg); print with
+   "Avocado Proforma (Sales Order)".

@@ -5,6 +5,7 @@ from frappe import _
 from frappe.utils import flt
 
 from upande_avocado.stock.entries import batch_qty, ensure_batch, make_entry
+from upande_avocado.stock.elevate import as_system
 from upande_avocado.stock.settings import get_settings
 
 
@@ -53,6 +54,7 @@ def has_intake(grn):
 	return received_kg(grn) > 0
 
 
+@as_system
 def post_intake_receipt(grn):
 	"""Bring the GRN's posted intake in line with its Incoming weights.
 

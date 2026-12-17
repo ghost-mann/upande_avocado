@@ -5,6 +5,7 @@ from frappe.utils import add_to_date, flt, get_datetime, getdate, now_datetime
 
 from upande_avocado.stock.entries import entries, make_entry
 from upande_avocado.stock.intake import ensure_field_batch, field_balance, grn_hdns, sync_intake
+from upande_avocado.stock.elevate import as_system
 from upande_avocado.stock.settings import get_settings
 
 
@@ -40,6 +41,7 @@ def _result(grn):
 	}
 
 
+@as_system
 def close_grn(grn):
 	g = frappe.get_doc("Goods Receipt Note", grn)
 	if g.status == "Closed":

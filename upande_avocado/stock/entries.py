@@ -20,9 +20,11 @@ def make_entry(stock_entry_type, rows, *, avocado_purpose, grn=None, pallet=None
 	se.avocado_grn = grn
 	se.avocado_pallet = pallet
 	se.avocado_purpose = avocado_purpose
-	se.remarks = remarks or f"Avocado {avocado_purpose}" + (f" — {grn}" if grn else "") + (
+	from upande_avocado.stock.elevate import real_user
+
+	se.remarks = (remarks or f"Avocado {avocado_purpose}" + (f" — {grn}" if grn else "") + (
 		f" — pallet {pallet}" if pallet else ""
-	)
+	)) + f" (by {real_user()})"
 	for r in rows:
 		se.append(
 			"items",

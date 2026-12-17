@@ -47,6 +47,10 @@ class TestAvocadoIntake(IntegrationTestCase):
 			"status": "Received"}).insert(ignore_permissions=True)
 		frappe.local.form_dict = frappe._dict(crate_id=crate, weight_kg=17.5, grn=grn, batch_id=hdns[0])
 		frappe.local.response = frappe._dict()
-		record_crate_weight()
+		frappe.db.commit = lambda: None  # the endpoint commits; keep the test transaction
+		try:
+			record_crate_weight()
+		finally:
+			del frappe.db.commit
 		self.assertNotIn("error", frappe.local.response.get("message") or {}, frappe.local.response)
 		self.assertEqual(frappe.db.get_value("Harvest Delivery Note", hdns[0], "total_incoming_kg"), 17.5)

@@ -6,6 +6,7 @@ from frappe.utils import flt
 
 from upande_avocado.stock.entries import cancel_entries, ensure_batch, make_entry
 from upande_avocado.stock.intake import ensure_field_batch, field_balance, has_intake, sync_intake
+from upande_avocado.stock.elevate import as_system
 from upande_avocado.stock.settings import get_settings
 
 
@@ -59,6 +60,7 @@ def _pack_matches(se_name, item, boxes, kg):
 	)
 
 
+@as_system
 def post_pallet(pallet_name):
 	"""Post (or re-post after a change) the pallet's Repack. Returns the Pack entry name."""
 	s = get_settings()
@@ -108,6 +110,7 @@ def post_pallet(pallet_name):
 	return se
 
 
+@as_system
 def move_pallet(pallet_name, cold_room):
 	"""Transfer the pallet's cartons into `cold_room`. None when nothing to move."""
 	if not cold_room or not frappe.db.get_value("Pallet Record", pallet_name, "stock_entry"):

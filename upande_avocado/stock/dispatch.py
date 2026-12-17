@@ -7,6 +7,7 @@ from frappe import _
 from frappe.utils import flt
 
 from upande_avocado.stock.packing import carton_item, current_location
+from upande_avocado.stock.elevate import as_system
 from upande_avocado.stock.settings import get_settings
 
 
@@ -67,6 +68,7 @@ def _adjust_sales_order(so_name, loaded):
 	update_child_qty_rate("Sales Order", json.dumps(rows, default=str), so_name)
 
 
+@as_system
 def on_submit(doc, method=None):
 	if _is_legacy_form(doc):
 		return
@@ -101,6 +103,7 @@ def on_submit(doc, method=None):
 		frappe.db.set_value("Pallet Record", p.name, "status", "Dispatched", update_modified=False)
 
 
+@as_system
 def on_cancel(doc, method=None):
 	if doc.delivery_note and frappe.db.get_value("Delivery Note", doc.delivery_note, "docstatus") == 1:
 		dn = frappe.get_doc("Delivery Note", doc.delivery_note)
