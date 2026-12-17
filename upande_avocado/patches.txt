@@ -4,4 +4,7 @@
 
 [post_model_sync]
 # Patches added in this section will be executed after doctypes are migrated
+upande_avocado.patches.v1_0.avocado_settings_merge
 upande_avocado.patches.v1_0.avocado_stock_setup
+upande_avocado.patches.v1_0.remove_v15_avocado_workspace
+upande_avocado.patches.v1_0.retire_v15_avocado_web_pages

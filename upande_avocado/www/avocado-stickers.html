@@ -1,0 +1,1581 @@
+{# Sticker tools, ported from the v15 Web Page "avocado-overview-main" (its Stickers tab). #}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Upande · Avocado · Sticker tools</title>
+<link rel="icon" href="/assets/upande_avocado/images/upande-avocado-logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script>window.frappe = window.frappe || {}; window.frappe.csrf_token = {{ csrf_token | tojson }};</script>
+{% raw %}<style>
+  :root{--ink:#0a0a0a;--paper:#fff;--mute:#777;--faint:#e4e4e4;--line:#cfcfcf;--wash:#f4f4f4;--hatch:#c2c2c2;--good:#1f7a3d;--bad:#b3261e;--warn:#b07800}
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:'Poppins',system-ui,sans-serif;background:#fff;color:var(--ink);font-size:13px;line-height:1.4;-webkit-font-smoothing:antialiased}
+  svg{display:block;width:100%;height:auto;overflow:visible}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 16px 48px}
+  .bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0 12px;border-bottom:2px solid var(--ink);flex-wrap:wrap}
+  .title{font-weight:700;font-size:16px;letter-spacing:-.02em}
+  .title span{color:var(--mute);font-weight:500;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin-left:10px}
+  .ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--mute)}
+  .ctrls label{font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:9.5px}
+  .ctrls input[type=date]{font-family:inherit;font-size:12px;border:1px solid var(--line);padding:4px 7px;color:var(--ink)}
+  .ctrls select{font-family:inherit;font-size:12px;border:1px solid var(--line);padding:4px 7px;color:var(--ink);background:#fff}
+  .ctrls .dot{width:7px;height:7px;border-radius:50%;background:var(--ink);display:inline-block;margin-right:4px;animation:pulse 2.4s infinite}
+  .ctrls b{color:var(--ink);font-weight:600}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.2}}
+  button.btn{font-family:inherit;font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;background:none;border:1px solid var(--ink);padding:5px 11px;cursor:pointer}
+  button.btn:hover{background:var(--ink);color:#fff}
+  button.btn.solid{background:var(--ink);color:#fff}
+  .quick{display:flex;gap:5px}
+  .quick button{font-size:9.5px;padding:4px 8px;border:1px solid var(--line);background:none;cursor:pointer;font-family:inherit;font-weight:600;color:var(--mute)}
+  .quick button:hover,.quick button.on{border-color:var(--ink);color:var(--ink)}
+  /* tabs */
+  nav.tabs{display:flex;gap:0;border-bottom:2px solid var(--ink);overflow-x:auto;margin-top:2px}
+  nav.tabs button{font-family:inherit;font-size:12px;font-weight:600;letter-spacing:.04em;background:none;border:none;padding:13px 18px;cursor:pointer;color:var(--mute);white-space:nowrap;border-bottom:2px solid transparent;margin-bottom:-2px}
+  nav.tabs button:hover{color:var(--ink)}
+  nav.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink)}
+  /* layout */
+  .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:0;border:1px solid var(--ink);margin-top:16px}
+  .kpi{padding:10px 12px 12px;border-right:1px solid var(--faint)}
+  .kpi:last-child{border-right:none}
+  .kpi .k{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .kpi .v{font-size:20px;font-weight:700;letter-spacing:-.03em;line-height:1.05;margin-top:5px}
+  .kpi .u{font-size:10px;color:var(--mute);font-weight:500;margin-top:2px}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,1fr)}.kpi{border-bottom:1px solid var(--faint)}}
+  @media(max-width:620px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .grid.full{grid-template-columns:1fr}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}}
+  .card{border:1px solid var(--line);display:flex;flex-direction:column;min-width:0}
+  .card .hd{display:flex;justify-content:space-between;align-items:baseline;padding:9px 12px;border-bottom:1px solid var(--faint);gap:10px}
+  .card .hd h3{font-size:12px;font-weight:700;letter-spacing:.02em}
+  .card .hd .cap{font-size:10.5px;color:var(--mute);font-weight:500;text-align:right}
+  .card .bd{padding:12px;overflow-x:auto}
+  .scrollbox{max-height:420px;overflow-y:auto;overflow-x:auto}
+  .scrollbox.sm{max-height:240px}
+  .scrollbox table{font-size:11.5px}
+  .scrollbox thead th{position:sticky;top:0;background:#fff;z-index:2;box-shadow:0 1.5px 0 var(--ink)}
+  .scrollbox::-webkit-scrollbar{width:8px;height:8px}.scrollbox::-webkit-scrollbar-thumb{background:#cfcfcf;border-radius:4px}
+  .rowcount{font-size:10px;color:var(--mute);font-weight:600;margin-bottom:6px;letter-spacing:.04em}
+  .card .ft{border-top:1px solid var(--faint);padding:6px 12px;font-size:10px;color:var(--mute)}
+  table{width:100%;border-collapse:collapse;font-size:12px}
+  th{text-align:left;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1.5px solid var(--ink);white-space:nowrap}
+  th.n,td.n{text-align:right}
+  td{padding:5px 8px;border-bottom:1px solid var(--faint);white-space:nowrap}
+  td.m{font-variant-numeric:tabular-nums;font-weight:500}
+  tbody tr:hover{background:var(--wash)}
+  tr.clik{cursor:pointer}
+  tr.clik:hover{background:#eee}
+  .tag{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);padding:1px 6px;border-radius:2px;color:var(--mute)}
+  .tag.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+  .tag.crit{background:#0a0a0a;color:#fff}.tag.maj{background:#777;color:#fff;border-color:#777}.tag.min{color:#777}
+  .sech{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);font-weight:700;margin:22px 0 8px;padding-bottom:5px;border-bottom:1px solid var(--faint)}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:10.5px;color:#444;font-weight:500;margin-bottom:8px}
+  .legend i{width:18px;height:9px;display:inline-block;margin-right:5px;vertical-align:middle}
+  .sw-est{background:repeating-linear-gradient(45deg,#fff,#fff 2.5px,var(--hatch) 2.5px,var(--hatch) 4px);border:1px solid var(--ink)}
+  .sw-act{background:var(--ink)}.sw-rej{background:var(--mute)}
+  .filterbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .filterbar input,.filterbar select{font-family:inherit;font-size:11.5px;border:1px solid var(--line);padding:4px 8px}
+  .loading{padding:40px;text-align:center;color:var(--mute);font-size:12px}
+  .back{font-size:11px;font-weight:600;cursor:pointer;color:var(--ink);border:1px solid var(--line);padding:4px 10px;display:inline-block;margin-bottom:12px}
+  .back:hover{background:var(--ink);color:#fff}
+  .journey{display:flex;flex-wrap:wrap;gap:0;margin:6px 0 4px}
+  .journey .step{flex:1;min-width:110px;border-left:2px solid var(--ink);padding:4px 10px;position:relative}
+  .journey .step .l{font-size:9.5px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);font-weight:600}
+  .journey .step .t{font-size:12px;font-weight:600;margin-top:2px}
+  .panel{display:none}.panel.active{display:block}
+  /* --- performance tab additions --- */
+  .pctpill{font-weight:700;font-variant-numeric:tabular-nums}
+  .gauges{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-top:16px}
+  @media(max-width:900px){.gauges{grid-template-columns:1fr}}
+  .gauge{border:1px solid var(--line);padding:14px 12px 10px;text-align:center}
+  .gauge .glabel{font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);font-weight:600}
+  .gauge .gval{font-size:26px;font-weight:700;letter-spacing:-.03em;margin-top:2px}
+  .gauge .gsub{font-size:10.5px;color:var(--mute);margin-top:1px}
+  .cstrip{display:grid;grid-template-columns:2fr 3fr;gap:14px;margin-top:14px}
+  @media(max-width:900px){.cstrip{grid-template-columns:1fr}}
+  .flowrow{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--faint);font-size:11.5px}
+  .flowrow:last-child{border-bottom:none}
+  .flowrow .bar2{height:14px;background:var(--ink)}
+  .flowrow .rk{width:150px;flex-shrink:0;font-weight:600}
+  .flowrow .ct{width:34px;text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+  .flowrow.risk .bar2{background:var(--warn)}
+  .flowrow.reroute .bar2{background:var(--mute)}
+  .note{font-size:10.5px;color:#444;line-height:1.6;margin-top:8px}
+  @media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  /* --- stickers tab additions --- */
+  .field-row{margin-bottom:9px}
+  .field-row label{display:block;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute);font-weight:600;margin-bottom:3px}
+  .field-row input,.field-row select{width:100%;font-family:inherit;font-size:12.5px;border:1px solid var(--line);padding:6px 8px;color:var(--ink);background:#fff}
+  .field-row input:focus,.field-row select:focus{outline:none;border-color:var(--ink)}
+  .mint-btn{width:100%;margin-top:4px}
+  .status-line{font-size:11px;margin-top:8px;line-height:1.6;color:var(--mute)}
+  .status-line.err{color:var(--bad);font-weight:600}
+  .status-line a{color:var(--ink);font-weight:700;text-decoration:underline}
+  table.pick th.chk,table.pick td.chk{width:26px;padding-right:0}
+  table.pick tbody tr{cursor:pointer}
+  table.pick tbody tr:hover{background:var(--wash)}
+  table.pick tbody tr.sel{background:#f0efe9}
+  .selbar{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:11px}
+  .selbar b{font-variant-numeric:tabular-nums}
+  .dl{font-weight:700;text-decoration:underline;color:var(--ink)}
+  .layout-row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .layout-row .field-row.sm{flex:1;min-width:110px;margin-bottom:0}
+  .layout-readout{font-size:11px;color:var(--mute);margin-top:8px}
+  .layout-readout b{color:var(--ink)}
+  .prog{font-size:10.5px;color:var(--mute);margin-top:3px;font-variant-numeric:tabular-nums}
+  .recon{font-size:11px;font-weight:600;margin-bottom:8px;padding:6px 8px;border:1px solid var(--faint)}
+  .recon.ok{color:var(--good);border-color:var(--good)}
+  .recon.gap{color:var(--warn);border-color:var(--warn)}
+  .recon button{margin-left:8px}
+</style>
+<style>
+/* Upande shell around the v15 sticker tools */
+body{background:#f4f3ef!important}
+.upande-bar{display:flex;align-items:center;gap:12px;padding:14px 24px;background:#fff;box-shadow:0 1px 0 rgba(10,10,10,.04),0 8px 32px -16px rgba(10,10,10,.10);font-family:Poppins,sans-serif}
+.upande-bar img{width:30px;height:30px}
+.upande-bar b{font:600 15px Poppins,sans-serif;color:#0a0a0a}
+.upande-bar span{font:400 12px 'DM Sans',sans-serif;color:#8a8780}
+.upande-bar nav{margin-left:auto;display:flex;gap:8px}
+.upande-bar a{font:500 12px Poppins,sans-serif;color:#2a2a26;text-decoration:none;padding:8px 14px;border-radius:999px;background:rgba(10,10,10,.05)}
+.upande-bar a:hover{background:rgba(10,10,10,.09)}
+#tabs,#seasonCtrls,#globalCtrls{display:none!important}
+</style>
+</head>
+<body>
+<div class="upande-bar"><img src="/assets/upande_avocado/images/upande-avocado-logo.svg" alt=""><b>Sticker tools</b><span>Crate, pallet, bay and box labels</span>
+<nav><a href="/avocado-post-harvest">Dashboard</a><a href="/app/avocado-stickers">Sticker runs</a><a href="/app/avocado-post-harvest-settings">Settings</a><a href="/app/avocado-post-harvest">Desk</a></nav></div>
+<div class="wrap">
+
+  <div class="bar">
+    <div class="title">Labels <span>Crates · bays · pallets · boxes</span></div>
+    <div class="ctrls" id="seasonCtrls">
+      <label>Season</label><select id="seasonSel"><option value="">Loading…</option></select>
+    </div>
+    <div class="ctrls" id="globalCtrls">
+      <span><span class="dot"></span><b id="liveLabel">…</b></span>
+      <label>From</label><input type="date" id="fromD">
+      <label>To</label><input type="date" id="toD">
+      <div class="quick" id="quick"></div>
+      <button class="btn solid" id="apply" type="button">Apply</button>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs" role="tablist"></nav>
+
+  <div id="panel" class="bd"></div>
+
+</div>
+
+<script>
+const API="/api/method/avocado_overview";
+const TABS=[["stickers","Stickers"]];  /* the rest of the v15 overview now lives on /avocado-post-harvest */
+let STATE={tab:"stickers",from:"2026-05-01",to:"2026-06-30",container:null,crate:null,cropEstimate:""};
+const cache={};
+
+const fmt=(n,d=0)=>n==null?"—":Number(n).toLocaleString("en-KE",{minimumFractionDigits:d,maximumFractionDigits:d});
+const kgM=n=>n==null?"—":(Math.abs(n)>=1000?(n/1000).toLocaleString("en-KE",{maximumFractionDigits:1})+"t":fmt(n));
+const NS="http://www.w3.org/2000/svg";
+function el(t,a={},x){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e;}
+function svg(w,h){return el("svg",{viewBox:`0 0 ${w} ${h}`});}
+function hatch(s,id){const d=el("defs"),p=el("pattern",{id,width:5,height:5,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"});p.appendChild(el("rect",{width:5,height:5,fill:"#fff"}));p.appendChild(el("line",{x1:0,y1:0,x2:0,y2:5,stroke:"#c2c2c2","stroke-width":2}));d.appendChild(p);s.appendChild(d);}
+function esc(v){return (v==null?"":String(v)).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function tableHTML(cols,rows,opt={}){
+  let h="<table><thead><tr>"+cols.map(c=>`<th class="${c.n?'n':''}">${c.h}</th>`).join("")+"</tr></thead><tbody>";
+  h+=rows.map((r,i)=>`<tr class="${opt.click?'clik':''}" ${opt.click?`data-i="${i}"`:''}>`+cols.map(c=>`<td class="${c.n?'n m':''}${c.m?' m':''}">${c.f?c.f(r):esc(r[c.k]??'—')}</td>`).join("")+"</tr>").join("");
+  return h+"</tbody></table>";
+}
+function sevTag(s){const k=(s||"").toLowerCase();const cls=k==="critical"?"crit":k==="major"?"maj":"min";return `<span class="tag ${cls}">${esc(s||'-')}</span>`;}
+
+async function fetchTab(force){
+  const key=`${STATE.tab}|${STATE.from}|${STATE.to}|${STATE.container||""}|${STATE.crate||""}|${STATE.cropEstimate||""}`;
+  if(!force && cache[key]) return cache[key];
+  const p=new URLSearchParams({tab:STATE.tab,from_date:STATE.from,to_date:STATE.to});
+  if(STATE.container)p.set("container",STATE.container);
+  if(STATE.crate)p.set("crate",STATE.crate);
+  if(STATE.cropEstimate)p.set("crop_estimate",STATE.cropEstimate);
+  const r=await fetch(API+"?"+p.toString());
+  if(!r.ok) throw new Error(r.status);
+  const j=await r.json();
+  const d=j.message||j;
+  cache[key]=d;
+  return d;
+}
+
+function setLive(ok){document.getElementById("liveLabel").textContent=ok?"Live":"Error";}
+
+async function renderTab(){
+  const panel=document.getElementById("panel");
+  const gc=document.getElementById("globalCtrls"); if(gc) gc.hidden=(STATE.tab==="today");
+  if(STATE.tab==="stickers"){renderStickers();return;}
+  if(STATE.tab==="today"){renderToday();return;}
+  panel.innerHTML='<div class="loading">Loading '+STATE.tab+'…</div>';
+  let D;
+  try{ D=await fetchTab(); setLive(true);}catch(e){ setLive(false); panel.innerHTML='<div class="loading">Could not load data. Check that the avocado_overview Server Script is deployed.</div>'; return; }
+  if(STATE.tab==="overview") renderOverview(D);
+  else if(STATE.tab==="blocks") renderBlocks(D);
+  else if(STATE.tab==="containers") renderContainers(D);
+  else if(STATE.tab==="crates") renderCrates(D);
+  else if(STATE.tab==="pallets") renderPallets(D);
+  else if(STATE.tab==="quality") renderQuality(D);
+  else if(STATE.tab==="dataissues") renderDataIssues(D);
+}
+
+/* ---------- OVERVIEW ---------- */
+function renderOverview(D){
+  const f=D.funnel||{},k=D.kpis||{};
+  const panel=document.getElementById("panel");
+  panel.innerHTML=`
+    <div id="ov_perf"><div class="loading">Loading performance…</div></div>
+    <div class="sech">Season pipeline — estimate → packed → invoiced → dispatched · estimate: ${esc(D.crop_estimate_label||"—")}</div>
+    <div class="kpis">
+      ${kpi("Season est.",kgM(k.estimate_kg),"kg forecast")}
+      ${kpi("Packed",kgM(k.packed_kg),(f.packed_pct||0)+"% of est · "+fmt(k.packed_pallets)+" plt")}
+      ${kpi("Invoiced",kgM(k.invoiced_kg),fmt(k.invoices)+" invoices")}
+      ${kpi("Dispatched",kgM(k.dispatched_kg),fmt(k.dispatched_pallets)+" pallets")}
+      ${kpi("Inv − Disp gap",kgM(k.inv_disp_gap),"invoiced not yet shipped")}
+      ${kpi("Crates harvested",fmt(k.crates_harvested),"in period")}
+    </div>
+
+    <div class="sech">Crop vs estimate by season${D.crop_estimate_is_default?" · all seasons":" · filtered to "+esc(D.crop_estimate_label||"")}</div>
+    <div class="card"><div class="bd"><div class="scrollbox sm">${tableHTML([
+        {h:"Season",k:"label",m:true},
+        {h:"Scope",f:r=>esc(r.scope)},
+        {h:"Est. kg",n:true,f:r=>kgM(r.est_kg)},
+        {h:"Actual kg",n:true,f:r=>kgM(r.act_kg)},
+        {h:"Actual crates",n:true,f:r=>fmt(r.act_crates)},
+        {h:"% of est.",n:true,f:r=>`<span class="pctpill" style="color:${r.pct>=100?"var(--good)":r.pct>=80?"var(--ink)":"var(--bad)"}">${fmt(r.pct,1)}%</span>`}
+      ],D.season_breakdown||[])}</div></div>
+      <div class="ft">Shown automatically for every known season when the Season selector (top right) is on "Latest (auto)" — pick a specific season there to filter this table to just that one. Each season's Actual is bounded to its own scope (live from its harvest_start_date, or its calendar year if that isn't set — the 1st Harvest is intentionally left on calendar-year scoping).</div></div>
+
+    <div class="sech">Annual cumulative — year to date</div>
+    <div class="card"><div class="bd"><div class="scrollbox sm">${tableHTML([
+        {h:"Year",k:"year",m:true},
+        {h:"Harvests",n:true,f:r=>fmt(r.harvests_included)},
+        {h:"Est. kg (combined)",n:true,f:r=>kgM(r.est_kg)},
+        {h:"Actual kg (YTD)",n:true,f:r=>kgM(r.act_kg)},
+        {h:"Actual crates",n:true,f:r=>fmt(r.act_crates)},
+        {h:"% of est.",n:true,f:r=>`<span class="pctpill" style="color:${r.pct>=100?"var(--good)":r.pct>=80?"var(--ink)":"var(--bad)"}">${fmt(r.pct,1)}%</span>`}
+      ],D.yearly_breakdown||[])}</div></div>
+      <div class="ft">Not scoped by the Season selector — always the full year. Estimate is the sum of every season's estimate that year (each harvest is a real, separate crop off the same trees, so summing is correct); Actual is one direct year-level count, not a sum of the per-season rows above, since those can share overlapping date windows and summing them would double-count real crates.</div></div>
+
+    <div class="sech">Estimate → Packed → Invoiced → Dispatched (kg)</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Season flow</h3><div class="cap">farm total, kg in period</div></div><div class="bd"><div id="c_funnel"></div></div>
+      <div class="ft" id="ft_funnel"></div></div>
+      <div class="card"><div class="hd"><h3>FOB value invoiced</h3><div class="cap">proforma total</div></div>
+      <div class="bd"><div style="font-size:34px;font-weight:700;letter-spacing:-.03em">€${fmt(k.invoiced_fob)}</div>
+      <div style="font-size:11px;color:var(--mute);margin-top:4px">across ${fmt(k.invoices)} proforma invoices · ${fmt(k.invoices_submitted)} submitted</div>
+      <div style="font-size:11px;color:var(--mute);margin-top:14px">Invoiced tonnage <b>${kgM(k.invoiced_kg)}</b> vs dispatched <b>${kgM(k.dispatched_kg)}</b> — the gap is fruit shipped but not yet invoiced (or vice-versa).</div>
+      </div></div>
+    </div>`;
+  drawFunnel(D);
+  document.getElementById("ft_funnel").textContent=`Packed ${kgM(f.packed_kg)} = ${f.packed_pct}% of the ${kgM(f.estimate_kg)} estimate · all weighted pallets are Dispatched (no storage) · ${kgM(k.inv_disp_gap)} invoiced beyond dispatched`;
+  // performance section is rendered FIRST (top of Overview), into the #ov_perf slot above
+  loadPerformanceInto(document.getElementById("ov_perf"));
+}
+async function loadPerformanceInto(wrap){
+  let D;
+  try{
+    const pp=new URLSearchParams({tab:"performance"});
+    if(STATE.cropEstimate)pp.set("crop_estimate",STATE.cropEstimate);
+    const r=await fetch(API+"?"+pp.toString());
+    if(!r.ok) throw new Error(r.status);
+    const j=await r.json();
+    D=j.message||j;
+  }catch(e){
+    wrap.innerHTML='<div class="loading">Performance data unavailable — check the avocado_overview Server Script has the performance branch.</div>';
+    return;
+  }
+  renderPerformanceSection(wrap,D);
+}
+function kpi(k,v,u){return `<div class="kpi"><div class="k">${k}</div><div class="v">${v}</div><div class="u">${u||""}</div></div>`;}
+function drawFunnel(D){
+  const f=D.funnel||{};
+  const stg=[["Estimate",f.estimate_kg],["Packed",f.packed_kg],["Invoiced",f.invoiced_kg],["Dispatched",f.dispatched_kg]];
+  const w=560,bh=34,gv=20,top=8,padL=84,h=top+stg.length*(bh+gv),s=svg(w,h);hatch(s,"hf");
+  const ref=Math.max(f.estimate_kg||0,f.packed_kg||0)||1,sc=(w-padL-130)/ref;
+  stg.forEach((st,i)=>{const y=top+i*(bh+gv),bw=Math.max(3,(st[1]||0)*sc);
+    s.appendChild(el("text",{x:padL-10,y:y+bh/2+4,"text-anchor":"end","font-size":11,"font-weight":600},st[0]));
+    s.appendChild(el("rect",{x:padL,y:y+4,width:bw,height:bh-8,fill:i===0?"url(#hf)":"#0a0a0a",stroke:i===0?"#0a0a0a":"none","stroke-width":i===0?1:0}));
+    s.appendChild(el("text",{x:padL+bw+8,y:y+bh/2+4,"font-size":13,"font-weight":700},kgM(st[1])));
+  });
+  mountInto("c_funnel",s);
+}
+function mountInto(id,s){const c=document.getElementById(id);if(c){c.innerHTML="";c.appendChild(s);}}
+
+/* ---------- TODAY ---------- */
+let TODAY_RANGE=null;
+function ymd(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+async function renderToday(){
+  const panel=document.getElementById("panel");
+  if(!TODAY_RANGE){ const t=ymd(new Date()); TODAY_RANGE={from:t,to:t,preset:"today"}; }
+  panel.innerHTML=`
+    <div class="filterbar" style="align-items:center">
+      <label style="font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:9.5px;color:var(--mute)">Date</label>
+      <input type="date" id="today_date" value="${TODAY_RANGE.to}">
+      <div class="quick" id="today_quick"></div>
+    </div>
+    <div id="today_body"><div class="loading">Loading…</div></div>`;
+  document.getElementById("today_date").onchange=(e)=>{
+    TODAY_RANGE={from:e.target.value,to:e.target.value,preset:null};
+    highlightTodayQuick();
+    loadToday();
+  };
+  const q=document.getElementById("today_quick");
+  const presets=[["today","Today"],["7d","7d"],["30d","30d"],["season","Season"]];
+  presets.forEach(([id,label])=>{
+    const b=document.createElement("button"); b.textContent=label; b.dataset.preset=id;
+    b.onclick=()=>{
+      const to=new Date(); const toStr=ymd(to);
+      let fromStr=toStr;
+      if(id==="7d"){const f=new Date();f.setDate(to.getDate()-6);fromStr=ymd(f);}
+      else if(id==="30d"){const f=new Date();f.setDate(to.getDate()-29);fromStr=ymd(f);}
+      else if(id==="season"){fromStr=seasonFromDate();}
+      TODAY_RANGE={from:fromStr,to:toStr,preset:id};
+      document.getElementById("today_date").value=toStr;
+      highlightTodayQuick();
+      loadToday();
+    };
+    q.appendChild(b);
+  });
+  highlightTodayQuick();
+  loadToday();
+}
+function highlightTodayQuick(){
+  document.querySelectorAll("#today_quick button").forEach(b=>{
+    b.classList.toggle("on", b.dataset.preset===TODAY_RANGE.preset);
+  });
+}
+
+async function loadToday(){
+  const body=document.getElementById("today_body");
+  body.innerHTML='<div class="loading">Loading…</div>';
+  let D;
+  try{
+    const p=new URLSearchParams({from_date:TODAY_RANGE.from,to_date:TODAY_RANGE.to});
+    if(STATE.cropEstimate)p.set("crop_estimate",STATE.cropEstimate);
+    const r=await fetch("/api/method/upande_avocado.dashboard_today_ops?"+p.toString());
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    D=j.message;
+  }catch(e){
+    body.innerHTML='<div class="loading">Could not load this range: '+esc(e.message||String(e))+'</div>';
+    return;
+  }
+  renderTodayBody(body,D);
+}
+
+function rangeLabel(D){
+  const opt={weekday:"long",year:"numeric",month:"long",day:"numeric"};
+  const fromD=new Date(D.from_date+"T00:00:00"), toD=new Date(D.to_date+"T00:00:00");
+  if(D.from_date===D.to_date) return fromD.toLocaleDateString("en-KE",opt);
+  const shortOpt={year:"numeric",month:"short",day:"numeric"};
+  const days=Math.round((toD-fromD)/86400000)+1;
+  return fromD.toLocaleDateString("en-KE",shortOpt)+" – "+toD.toLocaleDateString("en-KE",shortOpt)+" ("+days+" days)";
+}
+
+function renderTodayBody(body,D){
+  const k=D.kpis||{}, v=D.volume||{}, season=D.season||{}, pipeline=D.pipeline||[];
+  const bySection=D.by_section||[], byBlock=D.by_block||[];
+  const inv=D.invoiced||{count:0,net_kg:0,fob:0,list:[]}, disp=D.dispatched||{count:0,pallets:0,net_kg:0,list:[]};
+  const dateLabel=rangeLabel(D);
+  const isDay=D.from_date===D.to_date;
+  const noun=isDay?"today":"in this period";
+  const maxPipe=Math.max.apply(null,pipeline.map(p=>p.count).concat([1]));
+  const seasonColor=season.ytd_pct==null?"var(--ink)":(season.ytd_pct>=100?"#1f7a3d":season.ytd_pct>=80?"#0a0a0a":"#b3261e");
+  body.innerHTML=`
+    <div class="sech">${esc(dateLabel)} — harvesting &amp; receiving at a glance</div>
+    <div class="kpis">
+      ${kpi("Plan target",fmt(k.target_crates),"crates · "+fmt(k.target_man_days,1)+" man-days")}
+      ${kpi("Harvested",fmt(k.harvested_crates),"crates allocated "+noun)}
+      ${kpi("% of target",k.pct_of_target==null?"—":fmt(k.pct_of_target,0)+"%","vs plan")}
+      ${kpi("Received",fmt(k.received_crates),"of "+noun+"'s crates, now Received")}
+      ${kpi("Deliveries",fmt(k.deliveries),"delivery notes "+noun)}
+      ${kpi("GRNs",fmt(k.grns),"goods receipts "+noun)}
+    </div>
+
+    <div class="sech">Volume — intake vs export (${fmt(v.kg_per_crate,0)}kg/crate assumption)</div>
+    <div class="kpis" style="grid-template-columns:repeat(3,1fr)">
+      ${kpi("Intake",kgM(v.intake_kg),"scanned "+noun)}
+      ${kpi("Export",kgM(v.export_kg),fmt(v.export_pallets)+" pallets packed "+noun)}
+      ${kpi("Non-export",kgM(v.not_yet_palletized_kg),"intake not yet palletized "+noun)}
+    </div>
+
+    <div class="sech">By section · ${fmt(bySection.length)} section${bySection.length===1?"":"s"} active${D.crop_estimate_label?" · est. from "+esc(D.crop_estimate_label):""}</div>
+    <div class="card"><div class="bd"><div class="scrollbox sm">${tableHTML([
+        {h:"Section",k:"section"},{h:"Blocks",n:true,f:r=>fmt(r.blocks)},{h:"Crates",n:true,f:r=>fmt(r.crates)+" ("+noun+")"},
+        {h:"Est. kg",n:true,f:r=>r.est_kg?kgM(r.est_kg):"—"},{h:"Actual kg",n:true,f:r=>kgM(r.act_kg)},
+        {h:"% of est.",n:true,f:r=>r.est_pct==null?"—":fmt(r.est_pct,0)+"%"}
+      ],bySection)}</div></div></div>
+
+    <div class="sech">Invoiced &amp; dispatched ${esc(noun)}</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Invoiced</h3><div class="cap">${fmt(inv.count)} proforma invoice${inv.count===1?"":"s"} (${fmt(inv.submitted)} submitted, ${fmt(inv.draft)} draft)${inv.capped?" · showing latest 200":""}</div></div>
+        <div class="bd"><div class="kpis" style="grid-template-columns:repeat(2,1fr);border:none;margin-top:0;margin-bottom:8px">
+          ${kpi("Net kg invoiced",kgM(inv.net_kg),fmt(inv.count)+" invoices "+noun+", incl. drafts")}
+          ${kpi("FOB value",fmt(inv.fob),"EUR "+noun+", incl. drafts")}
+        </div>
+        <div class="scrollbox sm">${tableHTML([
+          {h:"Invoice",k:"invoice",m:true},{h:"Customer",f:r=>esc(r.customer||"—")},{h:"Date",k:"date"},
+          {h:"Status",f:r=>`<span class="tag" style="${r.docstatus_label==="Draft"?"color:var(--warn);border-color:var(--warn)":"color:var(--good);border-color:var(--good)"}">${esc(r.docstatus_label)}</span>`},
+          {h:"Net kg",n:true,f:r=>fmt(r.net_kg)},{h:"FOB",n:true,f:r=>fmt(r.fob)}
+        ],inv.list||[])}</div></div>
+        <div class="ft">Avocado Proforma Invoice, by invoice date — drafts are included and labeled, not hidden.</div></div>
+      <div class="card"><div class="hd"><h3>Dispatched</h3><div class="cap">${fmt(disp.count)} dispatch form${disp.count===1?"":"s"} (${fmt(disp.submitted)} submitted, ${fmt(disp.draft)} draft)${disp.capped?" · showing latest 200":""}</div></div>
+        <div class="bd"><div class="kpis" style="grid-template-columns:repeat(2,1fr);border:none;margin-top:0;margin-bottom:8px">
+          ${kpi("Net kg dispatched",kgM(disp.net_kg),fmt(disp.pallets)+" pallets "+noun+", incl. drafts")}
+          ${kpi("Containers",fmt(disp.count),"ex-Mombasa "+noun+", incl. drafts")}
+        </div>
+        <div class="scrollbox sm">${tableHTML([
+          {h:"Dispatch form",k:"dispatch_form",m:true},{h:"Container",k:"container"},{h:"Destination",k:"destination"},
+          {h:"Status",f:r=>`<span class="tag" style="${r.docstatus_label==="Draft"?"color:var(--warn);border-color:var(--warn)":"color:var(--good);border-color:var(--good)"}">${esc(r.docstatus_label)}</span>`},
+          {h:"ETD Mombasa",k:"etd_mombasa"},{h:"Pallets",n:true,f:r=>fmt(r.pallets)},{h:"Net kg",n:true,f:r=>fmt(r.net_kg)}
+        ],disp.list||[])}</div></div>
+        <div class="ft">Avocado Dispatch Form, by ETD Mombasa — drafts are included and labeled, not hidden.</div></div>
+    </div>
+
+    <div class="sech">By block · ${fmt(byBlock.length)} block${byBlock.length===1?"":"s"} active${D.crop_estimate_label?" · est. from "+esc(D.crop_estimate_label):""}</div>
+    <div class="card">
+      <div class="bd"><div class="scrollbox sm">${tableHTML([
+        {h:"Block",k:"block",f:r=>esc((r.block||"-").replace(" - KL",""))},{h:"Crates",n:true,f:r=>fmt(r.crates)+" ("+noun+")"},
+        {h:"Est. kg",n:true,f:r=>r.est_kg?kgM(r.est_kg):"—"},{h:"Actual kg",n:true,f:r=>kgM(r.act_kg)},
+        {h:"% of est.",n:true,f:r=>r.est_pct==null?"—":fmt(r.est_pct,0)+"%"}
+      ],byBlock)}</div></div>
+      <div class="ft">Est. kg is this block's full-season estimate (${esc(D.crop_estimate_label||"current Crop Estimate")}); Actual kg is season-to-date harvested crates × ${fmt(v.kg_per_crate,0)}kg${D.crop_estimate_harvest_start?" (live from "+esc(D.crop_estimate_harvest_start)+")":" (calendar-year, no harvest start date set)"} — not scoped to ${esc(noun)}, since a season estimate has no daily breakdown to compare a single day against.</div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Deliveries</h3><div class="cap">${fmt(k.deliveries)} delivery notes${D.deliveries_capped?" · showing latest 200":""}</div></div>
+        <div class="bd"><div class="scrollbox sm">${tableHTML([
+          {h:"Batch",k:"batch_id",m:true},{h:"Team",k:"team_id"},{h:"Block",k:"block"},
+          {h:"Status",k:"status"},{h:"Crates",n:true,f:r=>fmt(r.crates)},{h:"GRN",f:r=>esc(r.grn_number||"—")}
+        ],D.deliveries||[])}</div></div></div>
+      <div class="card"><div class="hd"><h3>GRNs</h3><div class="cap">${fmt(k.grns)} goods receipts${D.grns_capped?" · showing latest 200":""}</div></div>
+        <div class="bd"><div class="scrollbox sm">${tableHTML([
+          {h:"GRN",k:"grn_number",m:true},{h:"Farm",k:"farm"},{h:"Block",k:"block"},
+          {h:"Received by",k:"received_by"},{h:"Crates",n:true,f:r=>fmt(r.crates)}
+        ],D.grns||[])}</div></div></div>
+    </div>
+
+    <div class="sech">Crate lifecycle — where the harvest is right now</div>
+    <div class="card"><div class="hd"><h3>Crate pipeline</h3><div class="cap">${fmt(k.harvested_crates)} crates · ${fmt(k.active_teams)} teams active</div></div>
+      <div class="bd">${pipeline.map(p=>`
+        <div class="flowrow"><span class="rk">${esc(p.status)}</span><span class="bar2" style="width:${Math.max(2,p.count/maxPipe*100)}%"></span><span class="ct">${fmt(p.count)}</span></div>
+      `).join("")}</div></div>
+
+    <div class="sech">Season snapshot · ${esc(D.crop_estimate_label||"—")}</div>
+    <div class="card"><div class="bd" style="font-size:11.5px;color:#444;line-height:1.8">
+      Crop estimate: <b>${kgM(season.est_kg)} kg</b> (${fmt(season.est_crates)} crates) &middot;
+      Year-to-date actual: <b>${fmt(season.ytd_crates)} crates</b>
+      ${season.ytd_pct!=null?` &mdash; <span class="pctpill" style="color:${seasonColor}">${fmt(season.ytd_pct,0)}%</span> of season estimate`:""}
+      <span style="color:var(--mute)"> (not block-matched — see Blocks &amp; Sections and Performance for detail)</span>
+    </div></div>`;
+}
+
+/* ---------- BLOCKS & SECTIONS ---------- */
+function renderBlocks(D){
+  const blocks=D.blocks||[],secs=D.sections||[];
+  const panel=document.getElementById("panel");
+  panel.innerHTML=`
+    <div class="sech">Section performance · estimate: ${esc(D.crop_estimate_label||"—")}</div>
+    <div class="card"><div class="hd"><h3>By section</h3><div class="cap">est vs harvested crates · reject %</div></div>
+      <div class="bd"><div id="c_sec"></div></div></div>
+    <div class="sech">Block performance · ${blocks.length} blocks</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Harvested vs estimate (crates)</h3><div class="cap">top 20 · hatched=est solid=harv</div></div>
+        <div class="bd"><div class="legend"><span><i class="sw-est"></i>estimate</span><span><i class="sw-act"></i>harvested</span></div><div id="c_blocks"></div></div></div>
+      <div class="card"><div class="hd"><h3>All blocks</h3><div class="cap">sortable detail</div></div>
+        <div class="bd"><div class="rowcount">${blocks.length} rows · click header to sort</div>
+        <div class="scrollbox" id="sb_blocks"></div></div></div>
+    </div>`;
+  drawSections(secs);
+  drawBlockBars(blocks.slice(0,20));
+  renderBlockTable(blocks,"crates",true);
+}
+function drawSections(secs){
+  const w=620,rowH=34,padL=92,padR=150,top=8,h=top+secs.length*rowH+4,s=svg(w,h);hatch(s,"hs");
+  const mx=Math.max(...secs.map(d=>Math.max(d.est_crates,d.crates)),1),sc=(w-padL-padR)/mx;
+  secs.forEach((d,i)=>{const y=top+i*rowH;
+    s.appendChild(el("text",{x:padL-10,y:y+15,"text-anchor":"end","font-size":11,"font-weight":700},d.section));
+    s.appendChild(el("rect",{x:padL,y:y+3,width:Math.max(2,d.est_crates*sc),height:9,fill:"url(#hs)",stroke:"#0a0a0a","stroke-width":.7}));
+    s.appendChild(el("rect",{x:padL,y:y+15,width:Math.max(2,d.crates*sc),height:9,fill:"#0a0a0a"}));
+    s.appendChild(el("text",{x:w-padR+8,y:y+15,"font-size":10.5,"font-weight":600,fill:"#444"},fmt(d.crates)+" / "+fmt(d.pct)+"%"));
+    s.appendChild(el("text",{x:w-4,y:y+15,"text-anchor":"end","font-size":10.5,"font-weight":600,fill:d.reject_pct>15?"#0a0a0a":"#999"},"rej "+fmt(d.reject_pct)+"%"));
+  });
+  mountInto("c_sec",s);
+}
+function drawBlockBars(data){
+  const rowH=26,padL=120,padR=48,top=6,w=560,h=top+data.length*rowH+4,s=svg(w,h);hatch(s,"hb");
+  const mx=Math.max(...data.map(b=>Math.max(b.est_crates,b.crates)),1),sc=(w-padL-padR)/mx;
+  data.forEach((b,i)=>{const y=top+i*rowH;
+    s.appendChild(el("text",{x:padL-8,y:y+12,"text-anchor":"end","font-size":10,"font-weight":600},b.block));
+    s.appendChild(el("rect",{x:padL,y:y+2,width:Math.max(2,b.est_crates*sc),height:7,fill:"url(#hb)",stroke:"#0a0a0a","stroke-width":.6}));
+    s.appendChild(el("rect",{x:padL,y:y+11,width:Math.max(2,b.crates*sc),height:7,fill:"#0a0a0a"}));
+    s.appendChild(el("text",{x:w-padR+6,y:y+12,"font-size":10,"font-weight":700,fill:b.pct>=100?"#0a0a0a":"#999"},fmt(b.pct)+"%"));
+  });
+  mountInto("c_blocks",s);
+}
+let blockSort={key:"crates",dir:-1};
+function renderBlockTable(blocks,key,desc){
+  const cols=[{h:"Block",k:"block"},{h:"Section",k:"section"},{h:"Est",n:true,f:r=>fmt(r.est_crates)},{h:"Harv",n:true,f:r=>fmt(r.crates)},{h:"Recv",n:true,f:r=>fmt(r.received)},{h:"% est",n:true,f:r=>fmt(r.pct)+"%"},{h:"Insp",n:true,f:r=>fmt(r.inspections)},{h:"Reject%",n:true,f:r=>fmt(r.reject_pct)+"%"}];
+  const sorted=blocks.slice().sort((a,b)=>(b[blockSort.key]-a[blockSort.key])*(blockSort.dir));
+  document.getElementById("sb_blocks").innerHTML=tableHTML(cols,sorted);
+}
+
+/* ---------- CONTAINERS ---------- */
+function renderContainers(D){
+  const panel=document.getElementById("panel");
+  if(D.container){
+    const c=D.container,kids=D.container_pallets||[],j=D.journey||[];
+    panel.innerHTML=`
+      <span class="back" id="back">← all containers</span>
+      <div class="kpis">
+        ${kpi("Container",esc(c.container_no||"-"),esc(c.name))}
+        ${kpi("Status",c.docstatus===1?"Submitted":(c.docstatus===2?"Cancelled":"Draft"),"field: "+esc(c.status||"-"))}
+        ${kpi("Pallets",fmt(c.total_pallets),fmt(kids.length)+" rows")}
+        ${kpi("Cartons",fmt(c.total_cartons),"")}
+        ${kpi("Net kg",kgM(c.total_net_kg),"")}
+        ${kpi("Destination",esc(c.destination||"-"),esc(c.proforma_invoice||"-"))}
+      </div>
+      <div class="sech">Journey</div>
+      <div class="journey">${j.length?j.map(s=>`<div class="step"><div class="l">${esc(s.label)}</div><div class="t">${esc(s.at)}</div></div>`).join(""):'<div class="loading">No journey timestamps recorded.</div>'}</div>
+      <div class="sech">Pallets in this container · ${kids.length}</div>
+      <div class="card"><div class="bd"><div class="scrollbox">${tableHTML([{h:"Pallet",k:"pallet",m:true},{h:"Size",k:"count_size"},{h:"Cartons",n:true,f:r=>fmt(r.cartons)},{h:"Net kg",n:true,f:r=>kgM(r.net_weight_kg)}],kids)}</div></div></div>`;
+    document.getElementById("back").onclick=()=>{STATE.container=null;renderTab();};
+  }else{
+    const rows=D.containers||[];
+    panel.innerHTML=`
+      <div class="sech">Containers · ${rows.length} dispatch forms in period</div>
+      <div class="card"><div class="hd"><h3>Select a container to see pallets &amp; journey</h3><div class="cap">click a row</div></div>
+        <div class="bd"><div class="filterbar"><input id="cf" placeholder="filter container / PI / destination…" style="flex:1"></div>
+        <div class="scrollbox" id="sb_cont"></div></div></div>`;
+    const cols=[{h:"Form",k:"name",m:true},{h:"Container",k:"container",m:true},{h:"PI",k:"pi",m:true},{h:"Pallets",n:true,f:r=>fmt(r.pallets)},{h:"Cartons",n:true,f:r=>fmt(r.cartons)},{h:"Net kg",n:true,f:r=>kgM(r.net)},{h:"Destination",k:"dest"},{h:"Date",k:"date",m:true},{h:"",f:r=>r.sub?'<span class="tag on">sub</span>':'<span class="tag">draft</span>'}];
+    const draw=(list)=>{document.getElementById("sb_cont").innerHTML=tableHTML(cols,list,{click:true});
+      document.querySelectorAll("#sb_cont tr.clik").forEach(tr=>tr.onclick=()=>{STATE.container=list[+tr.dataset.i].name;renderTab();});};
+    draw(rows);
+    document.getElementById("cf").oninput=(e)=>{const q=e.target.value.toLowerCase();draw(rows.filter(r=>(r.container+r.pi+r.dest+r.name).toLowerCase().includes(q)));};
+  }
+}
+
+/* ---------- CRATES ---------- */
+function renderCrates(D){
+  const panel=document.getElementById("panel");
+  if(D.crate_history){
+    const h=D.crate_history;
+    panel.innerHTML=`<span class="back" id="back">← all crates</span>
+      <div class="sech">Crate ${esc(STATE.crate)} · ${h.length} record(s)</div>
+      <div class="card"><div class="bd"><div class="scrollbox">${tableHTML([{h:"Block",k:"block_ref",f:r=>esc((r.block_ref||"-").replace(" - KL",""))},{h:"Team",k:"team_id"},{h:"Harvestor",k:"harvestor"},{h:"Status",k:"status"},{h:"Allocated",f:r=>esc(String(r.allocated_at||"").slice(0,16))},{h:"Released",f:r=>esc(String(r.released_at||"").slice(0,16))},{h:"Truck",k:"truck"},{h:"Batch",k:"batch_id_ref",m:true}],h)}</div></div></div>`;
+    document.getElementById("back").onclick=()=>{STATE.crate=null;renderTab();};
+  }else{
+    const st=D.crate_status||[],rows=D.crates||[];
+    const tot=st.reduce((a,x)=>a+x.n,0)||1;
+    panel.innerHTML=`
+      <div class="sech">Crate lifecycle · ${fmt(tot)} allocations in period</div>
+      <div class="grid">
+        <div class="card"><div class="hd"><h3>Status breakdown</h3></div><div class="bd"><div id="c_crate"></div></div></div>
+        <div class="card"><div class="hd"><h3>Status table</h3></div><div class="bd"><div class="scrollbox sm">${tableHTML([{h:"Status",k:"status"},{h:"Count",n:true,f:r=>fmt(r.n)},{h:"Share",n:true,f:r=>fmt(r.n/tot*100,1)+"%"}],st)}</div></div></div>
+      </div>
+      <div class="sech">Crate allocations${D.crates_capped?" · showing latest 300":""}</div>
+      <div class="card"><div class="hd"><h3>Click a crate for its full history</h3></div>
+        <div class="bd"><div class="filterbar"><input id="kf" placeholder="filter crate / block / team / truck…" style="flex:1"></div>
+        <div class="scrollbox" id="sb_crate"></div></div></div>`;
+    drawCrateStatus(st,tot);
+    const cols=[{h:"Crate",k:"crate",m:true},{h:"Block",k:"block"},{h:"Team",k:"team"},{h:"Harvestor",k:"harvestor"},{h:"Status",k:"status"},{h:"Allocated",k:"allocated",m:true},{h:"Released",k:"released",m:true},{h:"Truck",k:"truck"}];
+    const draw=(list)=>{document.getElementById("sb_crate").innerHTML=tableHTML(cols,list,{click:true});
+      document.querySelectorAll("#sb_crate tr.clik").forEach(tr=>tr.onclick=()=>{STATE.crate=list[+tr.dataset.i].crate;renderTab();});};
+    draw(rows);
+    document.getElementById("kf").oninput=(e)=>{const q=e.target.value.toLowerCase();draw(rows.filter(r=>(r.crate+r.block+r.team+r.truck+r.harvestor).toLowerCase().includes(q)));};
+  }
+}
+function drawCrateStatus(st,tot){
+  const w=560,rowH=34,padL=140,padR=70,top=8,h=top+st.length*rowH+4,s=svg(w,h);
+  const mx=Math.max(...st.map(d=>d.n),1),sc=(w-padL-padR)/mx;
+  st.forEach((d,i)=>{const y=top+i*rowH;
+    s.appendChild(el("text",{x:padL-10,y:y+bhc(rowH),"text-anchor":"end","font-size":11,"font-weight":600},d.status));
+    s.appendChild(el("rect",{x:padL,y:y+6,width:Math.max(2,d.n*sc),height:rowH-16,fill:"#0a0a0a"}));
+    s.appendChild(el("text",{x:padL+Math.max(2,d.n*sc)+8,y:y+bhc(rowH),"font-size":11,"font-weight":700},fmt(d.n)+" · "+fmt(d.n/tot*100,1)+"%"));
+  });
+  mountInto("c_crate",s);
+}
+function bhc(rh){return rh/2+1;}
+
+/* ---------- PALLETS ---------- */
+function renderPallets(D){
+  const rows=D.pallets||[],ss=D.pallet_status_summary||[];
+  const panel=document.getElementById("panel");
+  panel.innerHTML=`
+    <div class="kpis">
+      ${ss.map(s=>kpi(s.status,fmt(s.n)+" plt",kgM(s.kg)+" kg")).join("")}
+      ${kpi("Shown",fmt(rows.length),D.pallets_capped?"capped 1500":"all in period")}
+    </div>
+    <div class="sech">Pallet detail — size, grade (dry matter %), cold room, status</div>
+    <div class="card"><div class="hd"><h3>All pallets</h3><div class="cap">filter &amp; scroll</div></div>
+      <div class="bd"><div class="filterbar">
+        <input id="pf" placeholder="filter pallet / cultivar / code / container…" style="flex:1">
+        <select id="psf"><option value="">all status</option>${[...new Set(rows.map(r=>r.status))].map(s=>`<option>${esc(s)}</option>`).join("")}</select>
+        <select id="pzf"><option value="">all sizes</option>${[...new Set(rows.map(r=>r.size))].sort().map(s=>`<option>${esc(s)}</option>`).join("")}</select>
+      </div>
+      <div class="rowcount" id="prc"></div>
+      <div class="scrollbox" id="sb_pal"></div></div></div>`;
+  const cols=[{h:"Pallet",k:"pallet",m:true},{h:"Cultivar",k:"cultivar"},{h:"Size",k:"size"},{h:"Carton",k:"carton"},{h:"Boxes",n:true,k:"boxes"},{h:"Net kg",n:true,f:r=>kgM(r.net)},{h:"DM%",n:true,f:r=>r.dm?fmt(r.dm,1):"—"},{h:"SmartFresh",k:"sf"},{h:"Cold room",k:"cold_room"},{h:"Code",k:"code",m:true},{h:"Container",k:"container",m:true},{h:"Status",f:r=>r.status==="Dispatched"?'<span class="tag on">dispatched</span>':`<span class="tag">${esc(r.status)}</span>`},{h:"Packed",k:"packed",m:true}];
+  const draw=(list)=>{document.getElementById("sb_pal").innerHTML=tableHTML(cols,list);document.getElementById("prc").textContent=list.length+" rows";};
+  const apply=()=>{const q=document.getElementById("pf").value.toLowerCase(),st=document.getElementById("psf").value,sz=document.getElementById("pzf").value;
+    draw(rows.filter(r=>(!st||r.status===st)&&(!sz||r.size===sz)&&(q===""||(r.pallet+r.cultivar+r.code+r.container).toLowerCase().includes(q))));};
+  draw(rows);
+  ["pf","psf","pzf"].forEach(id=>document.getElementById(id).addEventListener("input",apply));
+}
+
+/* ---------- QUALITY ---------- */
+function renderQuality(D){
+  const o=D.quality_overall||{},it=D.issue_types||[],wk=D.weeks||[],qb=D.quality_blocks||[],qs=D.quality_sections||[];
+  const panel=document.getElementById("panel");
+  panel.innerHTML=`
+    <div class="kpis">
+      ${kpi("Inspections",fmt(o.inspections),"in period")}
+      ${kpi("Fruits checked",fmt(o.fruits),"")}
+      ${kpi("Rejects",fmt(o.rejects),"")}
+      ${kpi("Reject rate",fmt(o.reject_pct,1)+"%","overall")}
+      ${kpi("Issue records",fmt(it.reduce((a,x)=>a+x.n,0)),"defects logged")}
+      ${kpi("Weeks",fmt(wk.length),"in period")}
+    </div>
+    <div class="sech">Reject rate per week</div>
+    <div class="card"><div class="bd"><div id="c_week"></div></div></div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Main issues this period</h3><div class="cap">by parameter · severity</div></div>
+        <div class="bd"><div class="scrollbox sm">${tableHTML([{h:"Parameter",k:"parameter"},{h:"Severity",f:r=>sevTag(r.severity)},{h:"Count",n:true,f:r=>fmt(r.n)}],it)}</div></div></div>
+      <div class="card"><div class="hd"><h3>Reject rate by section</h3></div>
+        <div class="bd"><div class="scrollbox sm">${tableHTML([{h:"Section",k:"section"},{h:"Fruits",n:true,f:r=>fmt(r.fruits)},{h:"Rejects",n:true,f:r=>fmt(r.rejects)},{h:"Reject%",n:true,f:r=>fmt(r.reject_pct,1)+"%"}],qs)}</div></div></div>
+    </div>
+    <div class="sech">Reject rate by block · ${qb.length} blocks (worst first)</div>
+    <div class="card"><div class="bd"><div class="scrollbox">${tableHTML([{h:"Block",k:"block"},{h:"Inspections",n:true,f:r=>fmt(r.inspections)},{h:"Fruits",n:true,f:r=>fmt(r.fruits)},{h:"Rejects",n:true,f:r=>fmt(r.rejects)},{h:"Reject%",n:true,f:r=>fmt(r.reject_pct,1)+"%"}],qb)}</div></div></div>`;
+  drawWeeks(wk);
+}
+function drawWeeks(wk){
+  const w=900,h=200,padL=42,padB=40,top=12,s=svg(w,h);
+  if(!wk.length){s.appendChild(el("text",{x:w/2,y:h/2,"text-anchor":"middle","font-size":12,fill:"#999"},"No inspections in period."));mountInto("c_week",s);return;}
+  const pw=w-padL-16,ph=h-top-padB,mx=Math.max(...wk.map(d=>d.reject_pct),5),bw=pw/wk.length;
+  [0,.5,1].forEach(t=>{const yy=top+ph-ph*t;s.appendChild(el("line",{x1:padL,y1:yy,x2:w-16,y2:yy,stroke:"#e4e4e4"}));s.appendChild(el("text",{x:padL-6,y:yy+3,"text-anchor":"end","font-size":9,fill:"#999"},fmt(mx*t,0)+"%"));});
+  wk.forEach((d,i)=>{const x=padL+i*bw+bw*0.2,cw=bw*0.6,bh2=(d.reject_pct/mx)*ph;
+    s.appendChild(el("rect",{x,y:top+ph-bh2,width:cw,height:bh2,fill:d.reject_pct>15?"#0a0a0a":"#777"}));
+    s.appendChild(el("text",{x:x+cw/2,y:top+ph-bh2-4,"text-anchor":"middle","font-size":8.5,"font-weight":600},fmt(d.reject_pct,0)+"%"));
+    s.appendChild(el("text",{x:x+cw/2,y:h-padB+14,"text-anchor":"middle","font-size":8.5,fill:"#444"},d.week.slice(5)));
+  });
+  s.appendChild(el("line",{x1:padL,y1:top+ph,x2:w-16,y2:top+ph,stroke:"#0a0a0a","stroke-width":1.2}));
+  mountInto("c_week",s);
+}
+
+/* ---------- PERFORMANCE SECTION (appended to Overview) ---------- */
+function renderPerformanceSection(wrap,D){
+  const k=D.kpis||{}, eras=D.eras||[], blocks=D.blocks||[], top=D.top||[], bottom=D.bottom||[], log=D.logistics||{containers:0,routes:[],bls:[]};
+  const pcol=(p)=>p>=100?"#1f7a3d":p>=80?"#0a0a0a":"#b3261e";
+  const seasonVitals=D.season_vitals||[], cumulativeVitals=D.cumulative_vitals||[];
+  wrap.innerHTML=`
+    ${seasonVitals.map((sv,i)=>`
+    <div class="sech">Vital signs — ${esc(sv.label)}${D.crop_estimate_is_default?" (all seasons shown — filter via Season selector, top right)":" (filtered)"}</div>
+    <div style="font-size:11px;color:var(--mute);margin:-4px 0 4px">Season-cumulative · estimate vs harvested crates (× kg/crate). Not affected by the date filter. Scope: ${esc(sv.scope)}.</div>
+    <div class="gauges" id="p_gauges_${i}"></div>
+    <div class="kpis" style="margin-top:14px">
+      ${kpi("Est. total",kgM(sv.kpis.est_total_kg),fmt(sv.kpis.blocks_estimated)+" blocks estimated")}
+      ${kpi("Harvested",kgM(sv.kpis.act_total_kg),fmt(sv.kpis.blocks_harvested)+" blocks with crates")}
+      ${kpi("Performance",fmt(sv.kpis.perf_pct,1)+"%",(sv.kpis.variance_kg>=0?"+":"")+kgM(sv.kpis.variance_kg)+" vs est")}
+      ${kpi("Best block",esc(sv.kpis.best_block),fmt(sv.kpis.best_pct,0)+"% of estimate")}
+      ${kpi("Worst block",esc(sv.kpis.worst_block),fmt(sv.kpis.worst_pct,1)+"% of estimate")}
+      ${kpi("Not harvested",fmt(sv.kpis.unharvested_n)+" blks",kgM(sv.kpis.unharvested_est_kg)+" est, 0 crates")}
+    </div>`).join("")}
+
+    ${cumulativeVitals.map((cv,i)=>`
+    <div class="sech">Vital signs — ${cv.year} cumulative (year to date)</div>
+    <div style="font-size:11px;color:var(--mute);margin:-4px 0 4px">Combines every ${cv.year} season's estimate; actual is one direct year-level figure, not summed from the season rows above (those can share overlapping date windows, so summing would double-count real crates).</div>
+    <div class="gauges" id="p_cgauges_${i}"></div>
+    <div class="kpis" style="margin-top:14px">
+      ${kpi("Est. total",kgM(cv.kpis.est_total_kg),cv.year+" combined, all seasons")}
+      ${kpi("Harvested",kgM(cv.kpis.act_total_kg),"year to date")}
+      ${kpi("Performance",fmt(cv.kpis.perf_pct,1)+"%",(cv.kpis.variance_kg>=0?"+":"")+kgM(cv.kpis.variance_kg)+" vs est")}
+    </div>`).join("")}
+
+    <div class="sech">Estimate vs actual by planting era (kg)</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Generational shift</h3><div class="cap">hatched=est · solid=harvested</div></div>
+        <div class="bd"><div class="legend"><span><i class="sw-est"></i>estimate</span><span><i class="sw-act"></i>harvested</span></div><div id="p_era"></div></div></div>
+      <div class="card"><div class="hd"><h3>Portfolio by planting era</h3><div class="cap">performance matrix</div></div>
+        <div class="bd">${tableHTML([
+          {h:"Era",k:"era",m:true},{h:"Blocks",k:"label"},{h:"Ha",n:true,f:r=>fmt(r.ha,1)},
+          {h:"Est kg",n:true,f:r=>fmt(r.est)},{h:"Actual kg",n:true,f:r=>fmt(r.act)},
+          {h:"Perf",n:true,f:r=>`<span class="pctpill" style="color:${pcol(r.pct)}">${fmt(r.pct,1)}%</span>`},
+          {h:"Status",f:r=>`<span style="font-size:10.5px;color:#444">${esc(r.status)}</span>`}
+        ],eras)}</div></div>
+    </div>
+
+    <div class="sech">Per-block performance · ${fmt(k.blocks_harvested)} harvested blocks (best first)</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Top &amp; bottom performers</h3><div class="cap">% of estimate</div></div>
+        <div class="bd"><div id="p_topbot"></div></div></div>
+      <div class="card"><div class="hd"><h3>All blocks</h3><div class="cap">est vs actual · % · yield/ha</div></div>
+        <div class="bd"><div class="scrollbox">${tableHTML([
+          {h:"Block",k:"block",m:true},{h:"Ha",n:true,f:r=>fmt(r.ha,1)},
+          {h:"Est kg",n:true,f:r=>fmt(r.est_kg)},{h:"Actual kg",n:true,f:r=>fmt(r.act_kg)},
+          {h:"% est",n:true,f:r=>`<span class="pctpill" style="color:${pcol(r.pct)}">${fmt(r.pct,1)}%</span>`},
+          {h:"Yield/ha",n:true,f:r=>fmt(r.yield_ha)}
+        ],blocks)}</div></div></div>
+    </div>
+
+    <div class="sech">Ocean logistics — ${fmt(log.containers)} submitted dispatch forms · ${esc(D.crop_estimate_label||"")}</div>
+    <div class="cstrip">
+      <div class="card"><div class="hd"><h3>Routing (transhipment)</h3><div class="cap">from Avocado Dispatch Form, real data</div></div>
+        <div class="bd" id="p_routes"></div></div>
+      <div class="card"><div class="hd"><h3>Dispatch forms</h3><div class="cap">${fmt(log.containers)} submitted${log.bls_capped?" · showing latest 200":""} · ETA field is unused in this data, shown as — where blank</div></div>
+        <div class="bd"><div class="scrollbox" style="max-height:230px" id="p_bl"></div></div></div>
+    </div>`;
+  seasonVitals.forEach((sv,i)=>drawPerfGauges(sv.kpis,"p_gauges_"+i));
+  cumulativeVitals.forEach((cv,i)=>drawPerfGauges(cv.kpis,"p_cgauges_"+i));
+  drawEraBars(eras);
+  drawTopBot(top,bottom);
+  drawRoutes(log.routes||[]);
+  drawBL(log.bls||[]);
+  wrap.insertAdjacentHTML("beforeend",'<div style="border-bottom:2px solid var(--ink);margin:26px 0 2px"></div>');
+}
+function drawPerfGauges(k,containerId){
+  const g=document.getElementById(containerId||"p_gauges");
+  if(!g) return;
+  const cap=Math.max(k.act_total_kg,k.est_total_kg)*1.05;
+  const defs=[
+    {label:"Total volume delivered",val:kgM(k.act_total_kg),sub:fmt(k.blocks_harvested)+" blocks harvested",pct:k.act_total_kg,ref:cap},
+    {label:"Variance to estimate",val:(k.variance_kg>=0?"+":"")+kgM(k.variance_kg),sub:(k.perf_pct-100>=0?"+":"")+fmt(k.perf_pct-100,1)+"% over estimate",pct:k.perf_pct,ref:150},
+    {label:"Performance vs estimate",val:fmt(k.perf_pct,1)+"%",sub:"harvested ÷ estimated",pct:k.perf_pct,ref:150},
+  ];
+  defs.forEach(d=>{
+    const div=document.createElement("div");div.className="gauge";
+    div.innerHTML=`<div class="glabel">${d.label}</div><div class="gval">${d.val}</div><div class="gsub">${d.sub}</div>`;
+    const holder=document.createElement("div");holder.style.marginTop="6px";
+    holder.appendChild(perfGaugeSVG(d.pct,d.ref));div.appendChild(holder);
+    g.appendChild(div);
+  });
+}
+function perfGaugeSVG(pct,ref){
+  const w=200,h=104,cx=100,cy=92,r=76,s=svg(w,h);
+  const frac=Math.max(0,Math.min(1,pct/ref));
+  const pt=(t)=>{const ang=Math.PI-Math.PI*t;return [cx+r*Math.cos(ang),cy-r*Math.sin(ang)];};
+  const arc=(t0,t1)=>{const a=pt(t0),b=pt(t1);return `M ${a[0]} ${a[1]} A ${r} ${r} 0 0 1 ${b[0]} ${b[1]}`;};
+  s.appendChild(el("path",{d:arc(0,1),fill:"none",stroke:"#e4e4e4","stroke-width":11}));
+  s.appendChild(el("path",{d:arc(0,frac),fill:"none",stroke:"#0a0a0a","stroke-width":11}));
+  if(ref>100){
+    const t=100/ref,ang=Math.PI-Math.PI*t;
+    s.appendChild(el("line",{x1:cx+(r-8)*Math.cos(ang),y1:cy-(r-8)*Math.sin(ang),x2:cx+(r+8)*Math.cos(ang),y2:cy-(r+8)*Math.sin(ang),stroke:"#777","stroke-width":1.5}));
+    s.appendChild(el("text",{x:cx+(r+17)*Math.cos(ang),y:cy-(r+17)*Math.sin(ang)+3,"text-anchor":"middle","font-size":8,fill:"#999"},"100%"));
+  }
+  return s;
+}
+function drawEraBars(eras){
+  const w=560,rowH=52,padL=60,padR=90,top=10,h=top+eras.length*rowH+4,s=svg(w,h);hatch(s,"hpe");
+  let mx=1;eras.forEach(d=>{if(d.est>mx)mx=d.est;if(d.act>mx)mx=d.act;});
+  const sc=(w-padL-padR)/mx;
+  eras.forEach((d,i)=>{const y=top+i*rowH;
+    s.appendChild(el("text",{x:padL-8,y:y+18,"text-anchor":"end","font-size":12,"font-weight":700},d.era));
+    s.appendChild(el("rect",{x:padL,y:y+4,width:Math.max(2,d.est*sc),height:13,fill:"url(#hpe)",stroke:"#0a0a0a","stroke-width":.7}));
+    s.appendChild(el("rect",{x:padL,y:y+21,width:Math.max(2,d.act*sc),height:13,fill:"#0a0a0a"}));
+    s.appendChild(el("text",{x:padL+Math.max(2,d.act*sc)+8,y:y+31,"font-size":11,"font-weight":700,fill:d.pct>=100?"#1f7a3d":"#b3261e"},fmt(d.pct,1)+"%"));
+    s.appendChild(el("text",{x:padL,y:y+48,"font-size":9,fill:"#777"},fmt(d.n)+" blocks · "+kgM(d.act)+" harvested"));
+  });
+  mountInto("p_era",s);
+}
+function drawTopBot(top,bottom){
+  const data=[];
+  top.forEach(b=>data.push(b));
+  data.push({sep:true});
+  bottom.forEach(b=>data.push(b));
+  const w=560,rowH=22,padL=94,padR=54,topY=8;
+  const rows=data.filter(d=>!d.sep);
+  let mx=1;rows.forEach(d=>{if(d.pct>mx)mx=d.pct;});
+  const cap=Math.min(mx,250),sc=(w-padL-padR)/cap;
+  const h=topY+data.length*rowH+4,s=svg(w,h);
+  let yi=0;
+  data.forEach(d=>{const y=topY+yi*rowH;yi=yi+1;
+    if(d.sep){s.appendChild(el("line",{x1:padL-90,y1:y+2,x2:w,y2:y+2,stroke:"#cfcfcf","stroke-dasharray":"2 2"}));return;}
+    const bw=Math.max(2,Math.min(d.pct,250)*sc);
+    s.appendChild(el("text",{x:padL-8,y:y+12,"text-anchor":"end","font-size":10,"font-weight":600},d.block));
+    s.appendChild(el("rect",{x:padL,y:y+3,width:bw,height:11,fill:d.pct>=100?"#1f7a3d":"#b3261e"}));
+    s.appendChild(el("text",{x:padL+bw+6,y:y+12,"font-size":9.5,"font-weight":700,fill:"#444"},fmt(d.pct,1)+"%"));
+  });
+  const x100=padL+100*sc;
+  s.appendChild(el("line",{x1:x100,y1:topY,x2:x100,y2:h-4,stroke:"#0a0a0a","stroke-width":.8,"stroke-dasharray":"3 3"}));
+  mountInto("p_topbot",s);
+}
+function drawRoutes(routes){
+  const box=document.getElementById("p_routes");
+  if(!box) return;
+  if(!routes.length){box.innerHTML='<div class="loading">No submitted dispatch forms.</div>';return;}
+  const mx=Math.max.apply(null,routes.map(r=>r.containers).concat([1]));
+  box.innerHTML=routes.map(r=>`<div class="flowrow"><span class="rk">${esc(r.route)}</span><span class="bar2" style="width:${Math.max(2,r.containers/mx*100)}%"></span><span class="ct">${fmt(r.containers)}</span></div>`).join("")
+    +`<div class="note">Grouped by the real <b>transhipment</b> field on Avocado Dispatch Form (only whitespace/case normalized — spelling variants in the source data are shown as separate rows, not merged).</div>`;
+}
+function drawBL(rows){
+  document.getElementById("p_bl").innerHTML=tableHTML([
+    {h:"Container",k:"container",m:true},
+    {h:"Line",k:"shipping_line"},
+    {h:"Route",k:"route"},
+    {h:"Transhipment",k:"transhipment"},
+    {h:"Destination",k:"destination"},
+    {h:"Status",f:r=>`<span class="tag">${esc(r.status||"-")}</span>`},
+    {h:"ETD Mombasa",f:r=>esc(r.etd_mombasa||"—")},
+    {h:"ETA dest.",f:r=>esc(r.eta_destination||"—")}
+  ],rows);
+}
+
+/* ---------- DATA ISSUES ---------- */
+function renderDataIssues(D){
+  const iss=D.issues||[];
+  const panel=document.getElementById("panel");
+  const bySec={};
+  iss.forEach(r=>{(bySec[r.section]=bySec[r.section]||[]).push(r);});
+  const secOrder=Object.keys(bySec);
+  const crit=iss.filter(r=>r.pct>=90).length;
+  panel.innerHTML=`
+    <div class="kpis">
+      ${kpi("Open issues",fmt(iss.length),"fields with gaps")}
+      ${kpi("Critical",fmt(crit),"≥90% missing")}
+      ${kpi("Sections affected",fmt(secOrder.length),"")}
+      ${kpi("Worst",iss[0]?iss[0].field:"—",iss[0]?fmt(iss[0].pct)+"% missing":"")}
+    </div>
+    <div class="sech">Data completeness — what needs filling in, per section</div>
+    <div style="font-size:11.5px;color:#444;margin-bottom:12px;line-height:1.6">
+      Each row is a field that's empty on some records. <b>% missing</b> shows how much of that section's data is blank.
+      Fields at 100% aren't captured in ERPNext at all (they may live only on loading-sheet spreadsheets) — those are the highest-value to start entering.
+    </div>
+    ${secOrder.map(sec=>`
+      <div class="card" style="margin-bottom:12px"><div class="hd"><h3>${esc(sec)}</h3>
+        <div class="cap">${bySec[sec].length} issue${bySec[sec].length>1?"s":""}</div></div>
+        <div class="bd">${tableHTML([
+          {h:"Field / gap",k:"field"},
+          {h:"Missing",n:true,f:r=>fmt(r.missing)},
+          {h:"Of",n:true,f:r=>fmt(r.of)},
+          {h:"% missing",n:true,f:r=>barCell(r.pct)}
+        ],bySec[sec])}</div></div>`).join("")}`;
+}
+function barCell(pct){
+  const w=Math.max(2,pct);
+  const col=pct>=90?"#0a0a0a":pct>=40?"#777":"#bbb";
+  return `<div style="display:flex;align-items:center;gap:6px;justify-content:flex-end">
+    <span style="font-weight:700">${fmt(pct)}%</span>
+    <span style="display:inline-block;width:60px;height:8px;background:#eee;position:relative">
+      <span style="position:absolute;left:0;top:0;height:8px;width:${w}%;background:${col}"></span></span></div>`;
+}
+
+/* ---------- STICKERS ---------- */
+const ASSET={
+  crate:{doctype:"Crate",label:"Crate",labelPl:"Crates",mintApi:"upande_avocado.bulk_create_crates",idsKey:"crate_ids",mintMax:2000,
+    extra:[{k:"farm",label:"Farm (tag only — numbering)",kind:"select",source:"farms",required:false}],
+    pickCols:[{h:"Crate",k:"crate_id",m:true},{h:"Farm",k:"farm"},{h:"Status",k:"status"}],
+    statusOpts:["Active","Lost","Damaged","Retired"]},
+  bay:{doctype:"Bay",label:"Bay",labelPl:"Bays",mintApi:"upande_avocado.bulk_create_bays",idsKey:"bay_ids",mintMax:500,
+    extra:[{k:"cold_room",label:"Cold room",kind:"select",source:"cold_rooms",required:true}],
+    pickCols:[{h:"Bay",k:"bay_id",m:true},{h:"Cold room",k:"cold_room"},{h:"Status",k:"status"}],
+    statusOpts:["Active","Lost","Damaged","Retired"]},
+  pallet:{doctype:"Pallet Record",label:"Pallet",labelPl:"Pallets",mintApi:"upande_avocado.bulk_create_pallets",idsKey:"pallet_ids",mintMax:2000,
+    extra:[],
+    pickCols:[{h:"Pallet",k:"pallet_id",m:true},{h:"Grower",k:"grower"},{h:"Cultivar",k:"cultivar"},{h:"Status",k:"status"}],
+    statusOpts:["Available","Open","Closed","In Storage","Dispatched","Lost","Retired"]}
+};
+const PICK={crate:{rows:[],sel:new Set()},bay:{rows:[],sel:new Set()},pallet:{rows:[],sel:new Set()}};
+const RECON={};
+let STK_OPTS=null;
+const TRACE={rows:[],batch:null,plan:null};
+
+function idKeyFor(type){return type==="crate"?"crate_id":type==="bay"?"bay_id":"pallet_id";}
+
+function renderStickers(){
+  const panel=document.getElementById("panel");
+  panel.innerHTML=layoutSectionHTML()+Object.keys(ASSET).map(type=>assetSectionHTML(type)).join("")+traceSectionHTML()+`
+    <div class="sech">Sticker history</div>
+    <div class="card"><div class="hd"><h3>Past runs</h3><div class="cap">every mint &amp; print, with the PDF</div></div>
+      <div class="bd"><div class="scrollbox" id="sb_stk_hist"><div class="loading">Loading…</div></div></div></div>`;
+  wireLayoutControls();
+  loadStickerOptions().then(()=>{
+    Object.keys(ASSET).forEach(type=>{wireMintForm(type);loadPick(type);loadReconcile(type);});
+  });
+  wireTrace();
+  loadBatchPick();
+  loadStickerHistory();
+}
+
+/* ---------- LABEL LAYOUT (page size, label size, per-sheet count) ---------- */
+const PAGE_SIZES={A4:{w:210,h:297},Letter:{w:216,h:279}};
+const LAYOUT_MARGIN=8, LAYOUT_GAP=3;
+let LAYOUT={page:"A4",labelW:50,labelH:65,perSheet:null};
+
+function loadLayoutSettings(){
+  try{
+    const saved=JSON.parse(localStorage.getItem("avocado_sticker_layout")||"null");
+    if(saved&&typeof saved==="object") Object.assign(LAYOUT,saved);
+  }catch(e){}
+}
+function saveLayoutSettings(){
+  try{ localStorage.setItem("avocado_sticker_layout",JSON.stringify(LAYOUT)); }catch(e){}
+}
+function computeGrid(){
+  const page=PAGE_SIZES[LAYOUT.page]||PAGE_SIZES.A4;
+  const usableW=page.w-2*LAYOUT_MARGIN, usableH=page.h-2*LAYOUT_MARGIN;
+  const cols=Math.max(1,Math.floor((usableW+LAYOUT_GAP)/(LAYOUT.labelW+LAYOUT_GAP)));
+  const rows=Math.max(1,Math.floor((usableH+LAYOUT_GAP)/(LAYOUT.labelH+LAYOUT_GAP)));
+  return {page,cols,rows,max:cols*rows};
+}
+function layoutSectionHTML(){
+  return `
+    <div class="sech">Label layout</div>
+    <div class="card"><div class="hd"><h3>Sheet &amp; label size</h3><div class="cap">applies to Crate / Bay / Pallet QR stickers</div></div>
+      <div class="bd">
+        <div class="layout-row">
+          <div class="field-row sm"><label>Sheet size</label><select id="lay_page"><option value="A4">A4 (210×297mm)</option><option value="Letter">Letter (216×279mm)</option></select></div>
+          <div class="field-row sm"><label>Label width (mm)</label><input type="number" id="lay_w" min="15" max="150" step="1"></div>
+          <div class="field-row sm"><label>Label height (mm)</label><input type="number" id="lay_h" min="15" max="150" step="1"></div>
+          <div class="field-row sm"><label>Per sheet</label><input type="number" id="lay_count" min="1"></div>
+        </div>
+        <div class="layout-readout" id="lay_readout"></div>
+      </div></div>`;
+}
+function refreshLayoutReadout(){
+  const g=computeGrid();
+  const capped=LAYOUT.perSheet&&LAYOUT.perSheet>g.max;
+  document.getElementById("lay_readout").innerHTML=`Fits <b>${g.max}</b> per sheet (${g.cols} × ${g.rows}) on ${LAYOUT.page}.`+
+    (capped?` Per-sheet capped to ${g.max}.`:"");
+  const countEl=document.getElementById("lay_count");
+  countEl.max=g.max;
+  if(!LAYOUT.perSheet||LAYOUT.perSheet>g.max){ LAYOUT.perSheet=g.max; countEl.value=g.max; }
+  return g;
+}
+function wireLayoutControls(){
+  loadLayoutSettings();
+  document.getElementById("lay_page").value=LAYOUT.page;
+  document.getElementById("lay_w").value=LAYOUT.labelW;
+  document.getElementById("lay_h").value=LAYOUT.labelH;
+  refreshLayoutReadout();
+  document.getElementById("lay_count").value=LAYOUT.perSheet;
+  document.getElementById("lay_page").onchange=(e)=>{LAYOUT.page=e.target.value;refreshLayoutReadout();saveLayoutSettings();};
+  document.getElementById("lay_w").oninput=(e)=>{const v=parseFloat(e.target.value);LAYOUT.labelW=(v&&v>0)?v:LAYOUT.labelW;refreshLayoutReadout();saveLayoutSettings();};
+  document.getElementById("lay_h").oninput=(e)=>{const v=parseFloat(e.target.value);LAYOUT.labelH=(v&&v>0)?v:LAYOUT.labelH;refreshLayoutReadout();saveLayoutSettings();};
+  document.getElementById("lay_count").oninput=(e)=>{
+    const g=computeGrid();
+    let v=parseInt(e.target.value||"0",10);
+    if(!v||v<1) v=1;
+    if(v>g.max) v=g.max;
+    LAYOUT.perSheet=v; e.target.value=v; saveLayoutSettings();
+  };
+}
+
+function traceSectionHTML(){
+  return `
+    <div class="sech">Traceability (Box)</div>
+    <div class="card"><div class="hd"><h3>Print batch traceability stickers</h3><div class="cap">same mint + print as "Generate sticker PDF" on the Delivery Note</div></div>
+      <div class="bd">
+        <div class="filterbar"><input id="bf_batch" placeholder="filter batch / GRN…" style="flex:1"></div>
+        <div class="rowcount" id="rc_batch"></div>
+        <div class="scrollbox sm" id="sb_batch_pick"><div class="loading">Loading…</div></div>
+        <div id="batch_plan" style="margin-top:10px"></div>
+      </div></div>`;
+}
+
+function assetSectionHTML(type){
+  const a=ASSET[type];
+  return `
+    <div class="sech">${a.labelPl}</div>
+    <div class="grid">
+      <div class="card"><div class="hd"><h3>Mint new ${a.labelPl.toLowerCase()}</h3><div class="cap">creates real ${a.label} records + a print-ready PDF</div></div>
+        <div class="bd">
+          <div class="field-row"><label>How many</label><input type="number" id="mc_${type}" value="20" min="1" max="${a.mintMax}"></div>
+          ${a.extra.map(f=>`<div class="field-row"><label>${f.label}${f.required?"":" (optional)"}</label><select id="mf_${type}_${f.k}"><option value="">${f.required?"— select —":"— none —"}</option></select></div>`).join("")}
+          <div class="field-row"><label>Prefix (optional)</label><input type="text" id="mp_${type}" placeholder="auto"></div>
+          <div class="status-line" id="next_${type}">Will start at: …</div>
+          <button class="btn solid mint-btn" id="go_mint_${type}">Mint &amp; print ${a.labelPl.toLowerCase()}</button>
+          <div class="status-line" id="ms_${type}"></div>
+        </div></div>
+      <div class="card"><div class="hd"><h3>Print existing ${a.labelPl.toLowerCase()}</h3><div class="cap">reprint labels already registered</div></div>
+        <div class="bd">
+          <div class="recon ok" id="recon_${type}">Checking for unlabeled ${a.labelPl.toLowerCase()}…</div>
+          <div class="filterbar">
+            <input id="pf_${type}" placeholder="filter ${a.label.toLowerCase()} id…" style="flex:1">
+            <select id="psf_${type}"><option value="">all status</option>${a.statusOpts.map(s=>`<option>${s}</option>`).join("")}</select>
+          </div>
+          <div class="rowcount" id="rc_${type}"></div>
+          <div class="scrollbox sm" id="sb_pick_${type}"><div class="loading">Loading…</div></div>
+          <div class="selbar"><span><b id="selcount_${type}">0</b> selected</span>
+            <span><button class="btn" id="selall_${type}" style="margin-right:6px">Select all filtered</button><button class="btn" id="selnone_${type}" style="margin-right:6px">Clear</button><button class="btn solid" id="go_print_${type}">Print selected</button></span></div>
+          <div class="status-line" id="ps_${type}"></div>
+        </div></div>
+    </div>`;
+}
+
+async function loadStickerOptions(){
+  if(STK_OPTS) return STK_OPTS;
+  try{
+    const r=await fetch("/api/method/upande_avocado.list_sticker_options");
+    const j=await r.json();
+    STK_OPTS=j.message||{farms:[],cold_rooms:[]};
+  }catch(e){ STK_OPTS={farms:[],cold_rooms:[]}; }
+  return STK_OPTS;
+}
+
+function wireMintForm(type){
+  const a=ASSET[type];
+  a.extra.forEach(f=>{
+    const sel=document.getElementById(`mf_${type}_${f.k}`);
+    if(!sel) return;
+    const opts=(STK_OPTS&&STK_OPTS[f.source])||[];
+    opts.forEach(o=>sel.appendChild(new Option(o.name,o.name)));
+    sel.onchange=()=>refreshNextId(type);
+  });
+  document.getElementById(`mp_${type}`).oninput=()=>refreshNextId(type);
+  refreshNextId(type);
+  document.getElementById(`go_mint_${type}`).onclick=()=>runMint(type);
+  document.getElementById(`go_print_${type}`).onclick=()=>runPrintSelected(type);
+  document.getElementById(`pf_${type}`).oninput=()=>drawPick(type);
+  document.getElementById(`psf_${type}`).onchange=()=>drawPick(type);
+  document.getElementById(`selall_${type}`).onclick=()=>{
+    filteredRows(type).forEach(r=>PICK[type].sel.add(r[idKeyFor(type)]));
+    drawPick(type);
+  };
+  document.getElementById(`selnone_${type}`).onclick=()=>{PICK[type].sel.clear();drawPick(type);};
+}
+
+let nextIdTimers={};
+function refreshNextId(type){
+  clearTimeout(nextIdTimers[type]);
+  nextIdTimers[type]=setTimeout(async ()=>{
+    const el=document.getElementById(`next_${type}`);
+    const a=ASSET[type];
+    const params=new URLSearchParams({sticker_type:type});
+    const prefix=document.getElementById(`mp_${type}`).value.trim();
+    if(prefix) params.set("prefix",prefix);
+    for(const f of a.extra){
+      const v=document.getElementById(`mf_${type}_${f.k}`).value;
+      if(v) params.set(f.k,v);
+    }
+    if(type==="crate"&&!prefix) params.set("prefix","CR");
+    try{
+      const r=await fetch("/api/method/upande_avocado.preview_next_sticker_id?"+params.toString());
+      const j=await r.json();
+      if(j.message&&j.message.error) throw new Error(j.message.error);
+      el.textContent=`Will start at: ${j.message.next_id} (${j.message.existing_count} existing under "${j.message.prefix}")`;
+    }catch(e){
+      el.textContent="Could not check next id.";
+    }
+  },250);
+}
+
+function filteredRows(type){
+  const idk=idKeyFor(type);
+  const q=(document.getElementById(`pf_${type}`).value||"").toLowerCase();
+  const st=document.getElementById(`psf_${type}`).value;
+  return PICK[type].rows.filter(r=>(!st||r.status===st)&&(!q||String(r[idk]||"").toLowerCase().includes(q)));
+}
+
+async function loadPick(type){
+  const box=document.getElementById(`sb_pick_${type}`);
+  try{
+    const r=await fetch(`/api/method/upande_avocado.list_assets_for_stickers?asset_type=${type}&limit=500`);
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    PICK[type].rows=(j.message&&j.message.rows)||[];
+  }catch(e){
+    box.innerHTML=`<div class="loading">Could not load ${type}s: ${esc(e.message||String(e))}</div>`;
+    return;
+  }
+  drawPick(type);
+}
+
+/* Answers "did what I mint actually get a print record" without anyone
+   having to come dig through timestamps by hand — diffs every real
+   Crate/Bay/Pallet Record against every logged sticker run since the
+   sticker-history feature existed (default cutoff 2026-08-31; records
+   from before that predate this system entirely and are expected to have
+   no record, not a bug). */
+async function loadReconcile(type){
+  const a=ASSET[type];
+  const el=document.getElementById(`recon_${type}`);
+  try{
+    const r=await fetch(`/api/method/upande_avocado.reconcile_stickers?asset_type=${type}`);
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    const d=j.message;
+    RECON[type]=d;
+    if(!d.unlabeled_count){
+      el.className="recon ok";
+      el.textContent=`✓ All caught up — ${fmt(d.logged_count)} ${a.label.toLowerCase()}${d.logged_count===1?"":"s"} minted since ${esc(d.since)}, every one has a print record.`;
+    }else{
+      el.className="recon gap";
+      el.innerHTML=`⚠ ${fmt(d.unlabeled_count)} of ${fmt(d.total)} ${a.label.toLowerCase()}s minted since ${esc(d.since)} have `+
+        `<b>no sticker/print record</b> — likely printed before this page existed, or a failed run that was never recovered. `+
+        `<button class="btn solid" id="reconsel_${type}">Select the ${fmt(d.unlabeled_count)} unlabeled</button>`;
+      document.getElementById(`reconsel_${type}`).onclick=()=>{
+        (RECON[type].unlabeled_ids||[]).forEach(id=>PICK[type].sel.add(id));
+        drawPick(type);
+        document.getElementById(`sb_pick_${type}`).scrollIntoView({behavior:"smooth",block:"center"});
+      };
+    }
+  }catch(e){
+    el.className="recon gap";
+    el.textContent=`Could not check for unlabeled ${a.labelPl.toLowerCase()}: ${esc(e.message||String(e))}`;
+  }
+}
+
+function drawPick(type){
+  const a=ASSET[type],idk=idKeyFor(type);
+  const rows=filteredRows(type);
+  document.getElementById(`rc_${type}`).textContent=rows.length+" of "+PICK[type].rows.length+" rows";
+  const box=document.getElementById(`sb_pick_${type}`);
+  const sel=PICK[type].sel;
+  box.innerHTML=`<table class="pick"><thead><tr><th class="chk"></th>${a.pickCols.map(c=>`<th class="${c.n?"n":""}">${c.h}</th>`).join("")}</tr></thead><tbody>${
+    rows.map((r,i)=>`<tr data-id="${esc(r[idk])}" class="${sel.has(r[idk])?"sel":""}"><td class="chk"><input type="checkbox" ${sel.has(r[idk])?"checked":""}></td>${a.pickCols.map(c=>`<td class="${c.n?"n m":""}">${esc(r[c.k]??"—")}</td>`).join("")}</tr>`).join("")
+  }</tbody></table>`;
+  box.querySelectorAll("tbody tr").forEach(tr=>{
+    tr.onclick=(ev)=>{
+      const id=tr.dataset.id;
+      if(sel.has(id)) sel.delete(id); else sel.add(id);
+      tr.classList.toggle("sel");
+      tr.querySelector('input[type=checkbox]').checked=sel.has(id);
+      document.getElementById(`selcount_${type}`).textContent=sel.size;
+    };
+  });
+  document.getElementById(`selcount_${type}`).textContent=sel.size;
+}
+
+async function runMint(type){
+  const a=ASSET[type];
+  const btn=document.getElementById(`go_mint_${type}`);
+  const status=document.getElementById(`ms_${type}`);
+  status.className="status-line";
+  const count=parseInt(document.getElementById(`mc_${type}`).value||"0",10);
+  const prefix=document.getElementById(`mp_${type}`).value.trim();
+  const body={count};
+  if(prefix) body.prefix=prefix;
+  for(const f of a.extra){
+    const v=document.getElementById(`mf_${type}_${f.k}`).value;
+    if(f.required&&!v){status.className="status-line err";status.textContent=`Pick a ${f.label.toLowerCase()} first.`;return;}
+    if(v) body[f.k]=v;
+  }
+  /* Crate numbering must never fork by farm — a "LA-CR-00041" and a "CR-00041"
+     would both print as the bare number "41" on the label (see buildStickerPdf),
+     which is indistinguishable on the floor. Farm is metadata only; always mint
+     off the single shared CR- sequence unless the user typed an explicit prefix. */
+  if(type==="crate"&&!prefix) body.prefix="CR";
+  if(!count||count<1||count>a.mintMax){status.className="status-line err";status.textContent=`Enter a count between 1 and ${a.mintMax}.`;return;}
+  let confirmMsg=`Mint ${count} new ${a.labelPl.toLowerCase()}? This creates real ${a.label} records in the system.`;
+  if(count>300) confirmMsg+=` Large batches take longer and are more likely to fail on a slow connection — if this fails, the page will check whether the records were created anyway before giving up.`;
+  if(!confirm(confirmMsg)) return;
+  btn.disabled=true;status.textContent="Checking current numbering…";
+
+  let beforeInfo=null;
+  try{ beforeInfo=await fetchNextIdInfo(type,body); }catch(e){ /* recovery just won't be available */ }
+
+  status.textContent="Minting…";
+  try{
+    const r=await fetch("/api/method/"+a.mintApi,{method:"POST",headers:mutHeaders(),body:JSON.stringify(body)});
+    const j=await r.json();
+    if(!r.ok||(j.message&&j.message.error)) throw new Error((j.message&&j.message.error)||("HTTP "+r.status));
+    const ids=j.message[a.idsKey]||[];
+    if(!ids.length) throw new Error("Nothing was minted.");
+    await finishMintAndLog(type,a,ids,body,status,false);
+    loadPick(type);
+  }catch(e){
+    status.className="status-line err";
+    status.textContent=`Mint request failed (${e.message||String(e)}) — checking whether it went through anyway…`;
+    const ids=beforeInfo?await tryRecoverStrandedIds(type,body,beforeInfo):null;
+    if(ids&&ids.length){
+      status.className="status-line";
+      status.innerHTML=`⚠ The request failed, but ${ids.length} ${a.label.toLowerCase()}${ids.length===1?"":"s"} `+
+        `(${esc(ids[0])}–${esc(ids[ids.length-1])}) were actually created on the server before it dropped. `+
+        `<button class="btn solid" id="recover_${type}" style="margin-left:6px">Print these now</button>`;
+      document.getElementById(`recover_${type}`).onclick=async ()=>{
+        const rbtn=document.getElementById(`recover_${type}`);
+        rbtn.disabled=true;
+        try{
+          await finishMintAndLog(type,a,ids,body,status,true);
+          loadPick(type);
+        }catch(e2){
+          status.className="status-line err";
+          status.textContent=`Still failing (${e2.message||String(e2)}) — the ${ids.length} records exist (${esc(ids[0])}–${esc(ids[ids.length-1])}), retry when the connection is better.`;
+          rbtn.disabled=false;
+        }
+      };
+    }else{
+      status.className="status-line err";
+      status.textContent=`Failed: ${e.message||String(e)} — no new records were created, nothing to recover.`;
+    }
+  }finally{ btn.disabled=false; }
+}
+
+async function fetchNextIdInfo(type,body){
+  const params=new URLSearchParams({sticker_type:type});
+  if(body.prefix) params.set("prefix",body.prefix);
+  if(body.farm) params.set("farm",body.farm);
+  if(body.cold_room) params.set("cold_room",body.cold_room);
+  const r=await fetch("/api/method/upande_avocado.preview_next_sticker_id?"+params.toString());
+  const j=await r.json();
+  if(j.message&&j.message.error) throw new Error(j.message.error);
+  return j.message;
+}
+
+async function tryRecoverStrandedIds(type,body,beforeInfo){
+  let afterInfo;
+  try{ afterInfo=await fetchNextIdInfo(type,body); }catch(e){ return null; }
+  if(!afterInfo||afterInfo.prefix!==beforeInfo.prefix) return null;
+  const gained=afterInfo.next_serial-beforeInfo.next_serial;
+  if(gained<=0) return null;
+  const pad=type==="bay"?4:5;
+  const ids=[];
+  for(let s=beforeInfo.next_serial;s<afterInfo.next_serial;s++){
+    ids.push(afterInfo.prefix+"-"+String(s).padStart(pad,"0"));
+  }
+  return ids;
+}
+
+async function finishMintAndLog(type,a,ids,body,status,recovered){
+  status.textContent=`${recovered?"Recovering":"Minted"} ${ids.length}. Building PDF…`;
+  const blob=await buildStickerPdf(ids,a.label,(done,total)=>{status.textContent=`Building PDF… ${done}/${total}`;});
+  status.textContent="Uploading…";
+  const fileDoc=await uploadPdfFile(blob,`${type}-${ids[0]}-${ids[ids.length-1]}.pdf`);
+  const extraNote=body.farm?` · farm ${body.farm}`:body.cold_room?` · ${body.cold_room}`:"";
+  const recoveredNote=recovered?" (recovered after a failed request — the records already existed)":"";
+  const saved=await logStickerRun({
+    sticker_type:capitalize(a.label),count:ids.length,first_id:ids[0],last_id:ids[ids.length-1],
+    created_ids:ids.join("\n"),notes:`Mint · ${ids.length} ${a.label} sticker${ids.length===1?"":"s"}${extraNote}${recoveredNote}`,
+    prefix:body.prefix||"",farm:body.farm||"",cold_room:body.cold_room||"",file_docname:fileDoc.name
+  });
+  status.innerHTML=`✓ ${recovered?"Recovered and printed":"Minted"} ${ids.length} (${esc(ids[0])}–${esc(ids[ids.length-1])}) · <a href="${saved.file_url}" target="_blank">Download PDF</a>`;
+  loadStickerHistory();
+}
+
+async function runPrintSelected(type){
+  const a=ASSET[type];
+  const btn=document.getElementById(`go_print_${type}`);
+  const status=document.getElementById(`ps_${type}`);
+  status.className="status-line";
+  const ids=Array.from(PICK[type].sel);
+  if(!ids.length){status.className="status-line err";status.textContent="Select at least one row first.";return;}
+  btn.disabled=true;status.textContent="Building PDF…";
+  try{
+    const blob=await buildStickerPdf(ids,a.label,(done,total)=>{status.textContent=`Building PDF… ${done}/${total}`;});
+    status.textContent="Uploading…";
+    const fileDoc=await uploadPdfFile(blob,`${type}-reprint-${Date.now()}.pdf`);
+    const saved=await logStickerRun({
+      sticker_type:capitalize(a.label),count:ids.length,first_id:ids[0],last_id:ids[ids.length-1],
+      created_ids:ids.join("\n"),notes:`Print · ${ids.length} ${a.label} sticker${ids.length===1?"":"s"} (reprint of existing)`,
+      prefix:"",farm:"",cold_room:"",file_docname:fileDoc.name
+    });
+    status.innerHTML=`✓ Printed ${ids.length} · <a href="${saved.file_url}" target="_blank">Download PDF</a>`;
+  }catch(e){
+    status.className="status-line err";
+    status.textContent="Failed: "+(e.message||String(e));
+  }finally{ btn.disabled=false; }
+}
+
+/* ---------- TRACEABILITY (Box) ---------- */
+function wireTrace(){
+  document.getElementById("bf_batch").oninput=()=>drawBatchPick();
+}
+
+async function loadBatchPick(){
+  const box=document.getElementById("sb_batch_pick");
+  try{
+    const r=await fetch("/api/method/upande_avocado.list_batches_for_stickers?limit=200");
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    TRACE.rows=(j.message&&j.message.rows)||[];
+  }catch(e){
+    box.innerHTML=`<div class="loading">Could not load batches: ${esc(e.message||String(e))}</div>`;
+    return;
+  }
+  drawBatchPick();
+}
+
+function drawBatchPick(){
+  const q=(document.getElementById("bf_batch").value||"").toLowerCase();
+  const rows=TRACE.rows.filter(r=>!q||(String(r.batch_id||"")+String(r.grn_number||"")).toLowerCase().includes(q));
+  document.getElementById("rc_batch").textContent=rows.length+" of "+TRACE.rows.length+" batches with a GRN";
+  const box=document.getElementById("sb_batch_pick");
+  box.innerHTML=`<table class="pick"><thead><tr><th>Batch</th><th>GRN</th><th>Status</th></tr></thead><tbody>${
+    rows.map(r=>`<tr data-id="${esc(r.batch_id)}" class="${TRACE.batch===r.batch_id?"sel":""}"><td class="m">${esc(r.batch_id)}</td><td class="m">${esc(r.grn_number)}</td><td>${esc(r.status||"—")}</td></tr>`).join("")
+  }</tbody></table>`;
+  box.querySelectorAll("tbody tr").forEach(tr=>{
+    tr.onclick=()=>{TRACE.batch=tr.dataset.id;drawBatchPick();loadBatchPlan(tr.dataset.id);};
+  });
+}
+
+async function loadBatchPlan(batchId){
+  const box=document.getElementById("batch_plan");
+  box.innerHTML='<div class="loading">Calculating…</div>';
+  try{
+    const r=await fetch("/api/method/upande_avocado.get_batch_sticker_plan?batch_id="+encodeURIComponent(batchId));
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    TRACE.plan=j.message;
+  }catch(e){
+    box.innerHTML=`<div class="status-line err">${esc(e.message||String(e))}</div>`;
+    return;
+  }
+  const d=TRACE.plan;
+  const rows=d.plan.map(p=>`<tr><td>${esc(p.label)}</td><td class="n m">${p.allocation_pct}%</td><td class="n m">${fmt(p.box_kg,1)} kg</td><td class="n m" style="font-weight:700">${fmt(p.count)}</td></tr>`).join("");
+  box.innerHTML=`
+    <div style="font-size:11.5px;color:var(--mute);margin-bottom:8px">
+      GRN <b style="color:var(--ink);font-family:inherit">${esc(d.grn)}</b> ·
+      incoming ${fmt(d.incoming_kg,1)} kg (${esc(d.source)}) ·
+      after ${d.reject_pct}% reject: ${fmt(d.export_kg,1)} kg export
+    </div>
+    <table><thead><tr><th>Box size</th><th class="n">Alloc</th><th class="n">Export kg</th><th class="n">Stickers</th></tr></thead>
+      <tbody>${rows}</tbody>
+      <tfoot><tr><td colspan="3" class="n" style="font-weight:700">Total</td><td class="n" style="font-weight:700">${fmt(d.total_stickers)}</td></tr></tfoot></table>
+    <button class="btn solid mint-btn" id="go_mint_boxes" style="margin-top:10px">Mint &amp; print ${fmt(d.total_stickers)} stickers</button>
+    <div class="status-line" id="ms_boxes"></div>`;
+  document.getElementById("go_mint_boxes").onclick=()=>runMintBoxes(batchId);
+}
+
+async function runMintBoxes(batchId){
+  const btn=document.getElementById("go_mint_boxes");
+  const status=document.getElementById("ms_boxes");
+  const d=TRACE.plan;
+  if(!d||!d.total_stickers){status.className="status-line err";status.textContent="Nothing to mint.";return;}
+  if(!confirm(`Mint ${d.total_stickers} Box records for batch ${batchId} and print their GRN stickers?`)) return;
+  btn.disabled=true;status.className="status-line";status.textContent="Minting…";
+  try{
+    const r=await fetch("/api/method/upande_avocado.mint_batch_boxes",{method:"POST",headers:mutHeaders(),body:JSON.stringify({batch_id:batchId})});
+    const j=await r.json();
+    if(!r.ok||(j.message&&j.message.error)) throw new Error((j.message&&j.message.error)||("HTTP "+r.status));
+    const m=j.message;
+    status.textContent=`Minted ${m.total_stickers}. Building PDF…`;
+    const blob=await buildGrnPdf(m.grn,m.total_stickers,(done,total)=>{status.textContent=`Building PDF… ${done}/${total}`;});
+    status.textContent="Uploading…";
+    const fileDoc=await uploadPdfFile(blob,`grn-${m.grn}-${m.total_stickers}.pdf`);
+    const saved=await logStickerRun({
+      sticker_type:"Box",count:m.total_stickers,first_id:(m.box_ids&&m.box_ids[0])||"",last_id:(m.box_ids&&m.box_ids[m.box_ids.length-1])||"",
+      created_ids:(m.box_ids||[]).join("\n"),notes:`Mint · batch ${batchId} · GRN ${m.grn} · ${m.total_stickers} traceability stickers`,
+      prefix:"",farm:"",cold_room:"",file_docname:fileDoc.name
+    });
+    status.innerHTML=`✓ Minted &amp; printed ${m.total_stickers} · <a href="${saved.file_url}" target="_blank">Download PDF</a>`;
+    loadStickerHistory();
+  }catch(e){
+    status.className="status-line err";
+    status.textContent="Failed: "+(e.message||String(e));
+  }finally{ btn.disabled=false; }
+}
+
+function capitalize(s){return s.charAt(0).toUpperCase()+s.slice(1);}
+function mutHeaders(){return {"Content-Type":"application/json","X-Frappe-CSRF-Token":(window.frappe&&frappe.csrf_token)||""};}
+
+function loadQrLib(url){
+  return new Promise((res,rej)=>{
+    if(document.querySelector(`script[data-cdn="${url}"]`)) return res();
+    const s=document.createElement("script");
+    s.src=url;s.dataset.cdn=url;s.onload=()=>res();s.onerror=()=>rej(new Error("Failed to load "+url));
+    document.head.appendChild(s);
+  });
+}
+function drawQrVector(pdf,text,x,y,size){
+  const qr=qrcode(0,"M");qr.addData(text);qr.make();
+  const mc=qr.getModuleCount(),cell=size/mc;
+  pdf.setFillColor(0,0,0);
+  for(let r=0;r<mc;r++)for(let c=0;c<mc;c++)if(qr.isDark(r,c)) pdf.rect(x+c*cell,y+r*cell,cell,cell,"F");
+}
+function fitFontSize(pdf,text,maxWidthMm,maxPt,minPt){
+  let size=maxPt;
+  while(size>minPt){
+    pdf.setFontSize(size);
+    if(pdf.getTextWidth(text)<=maxWidthMm) break;
+    size-=1;
+  }
+  pdf.setFontSize(size);
+  return size;
+}
+
+/* Matches the physical label already in use: QR on top, big "TYPE NUMBER"
+   line (no leading zeros), full id small below — tiled row-major into a
+   grid on the configured sheet (see LAYOUT/computeGrid above) so multiple
+   labels print per page, at whatever size the user picked.
+   Vector QR (rect fills, no canvas/PNG) keeps file size small even at
+   thousands of labels, and the periodic yield keeps the tab responsive
+   instead of freezing mid-build — freezing was the real cause behind
+   "the PDF never gets created" on slower devices. */
+async function buildStickerPdf(ids,typeLabel,onProgress){
+  await loadQrLib("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+  await loadQrLib("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js");
+  const jsPDF=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+  const g=computeGrid();
+  const perSheet=Math.max(1,Math.min(LAYOUT.perSheet||g.max,g.max));
+  const cols=g.cols, cellW=LAYOUT.labelW, cellH=LAYOUT.labelH, gap=LAYOUT_GAP, margin=LAYOUT_MARGIN;
+  const QS=Math.min(cellW,cellH)*0.5, QY0=cellH*0.08, LY1=QY0+QS+cellH*0.12, LY2=LY1+cellH*0.11;
+  const pdf=new jsPDF({unit:"mm",format:[g.page.w,g.page.h],orientation:"portrait",compress:true});
+  for(let i=0;i<ids.length;i++){
+    const id=ids[i];
+    const posInSheet=i%perSheet;
+    if(i>0&&posInSheet===0) pdf.addPage([g.page.w,g.page.h],"portrait");
+    const col=posInSheet%cols, row=Math.floor(posInSheet/cols);
+    const cellX=margin+col*(cellW+gap), cellY=margin+row*(cellH+gap);
+    drawQrVector(pdf,id,cellX+(cellW-QS)/2,cellY+QY0,QS);
+    const numPart=(id.split("-").pop()||"").replace(/^0+(?=\d)/,"");
+    const big=(typeLabel.toUpperCase()+" "+numPart).trim();
+    pdf.setFont("helvetica","bold");
+    fitFontSize(pdf,big,cellW-4,Math.min(15,cellW*0.28),6);
+    pdf.text(big,cellX+cellW/2,cellY+LY1,{align:"center"});
+    pdf.setFont("helvetica","normal");
+    fitFontSize(pdf,id,cellW-4,Math.min(10,cellW*0.2),5);
+    pdf.text(id,cellX+cellW/2,cellY+LY2,{align:"center"});
+    if((i+1)%25===0||i===ids.length-1){
+      if(onProgress) onProgress(i+1,ids.length);
+      await new Promise(r=>setTimeout(r,0));
+    }
+  }
+  return pdf.output("blob");
+}
+
+/* Matches the existing "Generate sticker PDF" button on Harvest Delivery
+   Note: landscape label, no QR, just the GRN in big centered text — one
+   page per box. */
+async function buildGrnPdf(grn,count,onProgress){
+  await loadQrLib("https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js");
+  const jsPDF=(window.jspdf&&window.jspdf.jsPDF)||window.jsPDF;
+  const pageW=100,pageH=40;
+  const pdf=new jsPDF({unit:"mm",format:[pageW,pageH],orientation:"landscape",compress:true});
+  pdf.setFont("helvetica","bold");pdf.setTextColor(0);
+  const usableWidth=pageW-8;
+  const ptSize=fitFontSize(pdf,grn,usableWidth,36,8);
+  const grnWidth=pdf.getTextWidth(grn);
+  const x=(pageW-grnWidth)/2;
+  const ascent=ptSize*0.353*0.7;
+  const y=(pageH+ascent)/2;
+  for(let i=0;i<count;i++){
+    if(i>0) pdf.addPage([pageW,pageH],"landscape");
+    pdf.text(grn,x,y);
+    if((i+1)%25===0||i===count-1){
+      if(onProgress) onProgress(i+1,count);
+      await new Promise(r=>setTimeout(r,0));
+    }
+  }
+  return pdf.output("blob");
+}
+
+async function uploadPdfFile(blob,fileName){
+  const fd=new FormData();
+  fd.append("file",blob,fileName);
+  fd.append("is_private","1");
+  const resp=await fetch("/api/method/upload_file",{method:"POST",headers:{"X-Frappe-CSRF-Token":(window.frappe&&frappe.csrf_token)||""},body:fd});
+  const data=await resp.json();
+  if(!resp.ok||!data||(data.exc&&!data.message)) throw new Error((data&&(data.exc||data._server_messages))||("Upload failed ("+resp.status+")"));
+  return data.message;
+}
+
+async function logStickerRun(payload){
+  const r=await fetch("/api/method/upande_avocado.save_sticker_run",{method:"POST",headers:mutHeaders(),body:JSON.stringify(payload)});
+  const j=await r.json();
+  if(!r.ok||(j.message&&j.message.error)) throw new Error((j.message&&j.message.error)||("HTTP "+r.status));
+  return j.message;
+}
+
+async function loadStickerHistory(){
+  const box=document.getElementById("sb_stk_hist");
+  try{
+    const r=await fetch("/api/method/upande_avocado.list_sticker_history?limit=100");
+    const j=await r.json();
+    if(j.message&&j.message.error) throw new Error(j.message.error);
+    const rows=(j.message&&j.message.rows)||[];
+    if(!rows.length){box.innerHTML='<div class="loading">No sticker runs yet.</div>';return;}
+    box.innerHTML=tableHTML([
+      {h:"Date",f:r=>esc(String(r.creation||"").slice(0,16))},
+      {h:"Type",k:"sticker_type"},
+      {h:"Count",n:true,f:r=>fmt(r.count)},
+      {h:"Range",f:r=>esc(r.first_id||"—")+(r.last_id&&r.last_id!==r.first_id?" – "+esc(r.last_id):"")},
+      {h:"Notes",f:r=>esc(r.notes||"—")},
+      {h:"PDF",f:r=>r.file_url?`<a class="dl" href="${r.file_url}" target="_blank">Download</a>`:"—"}
+    ],rows);
+  }catch(e){
+    box.innerHTML=`<div class="loading">Could not load history: ${esc(e.message||String(e))}</div>`;
+  }
+}
+
+/* ---------- shell: tabs, dates, boot ---------- */
+function buildTabs(){
+  const nav=document.getElementById("tabs");
+  nav.innerHTML="";
+  TABS.forEach(([id,label])=>{
+    const b=document.createElement("button");b.textContent=label;b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",id===STATE.tab);b.onclick=()=>{STATE.tab=id;STATE.container=null;STATE.crate=null;buildTabs();renderTab();};
+    nav.appendChild(b);
+  });
+}
+// The selected (or default) Crop Estimate's own harvest_start_date, when
+// set, is the correct lower bound for the "Season" quick-date filter —
+// it's the real date this harvest started, not just the earliest data
+// point in the whole system. Falls back to SPAN.min when the current
+// Crop Estimate has no harvest_start_date set (e.g. the 1st Harvest).
+let CROP_ESTIMATES_LIST=[], DEFAULT_CE_NAME="";
+function seasonFromDate(){
+  const selName=STATE.cropEstimate||DEFAULT_CE_NAME;
+  const ce=CROP_ESTIMATES_LIST.find(c=>c.name===selName);
+  return (ce&&ce.harvest_start_date)?ce.harvest_start_date:SPAN.min;
+}
+function setQuick(){
+  const q=document.getElementById("quick");
+  const opts=[["7d",7],["30d",30],["Season","season"]];
+  q.innerHTML="";
+  opts.forEach(([lbl,val])=>{const b=document.createElement("button");b.textContent=lbl;
+    b.onclick=()=>{const to=new Date();let from=new Date();
+      const seasonFrom=seasonFromDate();
+      if(val==="season"){from=new Date(seasonFrom);}else{from.setDate(to.getDate()-val);}
+      document.getElementById("fromD").value=val==="season"?seasonFrom:from.toISOString().slice(0,10);
+      document.getElementById("toD").value=SPAN.max;applyDates();};
+    q.appendChild(b);});
+}
+function applyDates(){
+  STATE.from=document.getElementById("fromD").value||SPAN.min;
+  STATE.to=document.getElementById("toD").value||SPAN.max;
+  STATE.container=null;STATE.crate=null;
+  for(const k in cache) delete cache[k];
+  renderTab();
+}
+let SPAN={min:"2026-05-01",max:"2026-06-30"};
+async function boot(){
+  try{
+    const qp=new URLSearchParams(location.search);
+    const wanted=qp.get("tab");
+    if(wanted && TABS.some(t=>t[0]===wanted)) STATE.tab=wanted;
+  }catch(e){}
+  buildTabs();
+  try{
+    const r=await fetch(API+"?tab=meta");
+    if(r.ok){
+      const m=(await r.json()).message||{};
+      if(m.span&&m.span.min&&m.span.min!=="None"){SPAN=m.span;}
+      DEFAULT_CE_NAME=m.crop_estimate||"";
+      populateSeasonSelect(m.crop_estimates||[],m.crop_estimate_label);
+    }
+  }catch(e){}
+  document.getElementById("fromD").value=SPAN.min;
+  document.getElementById("toD").value=SPAN.max;
+  STATE.from=SPAN.min;STATE.to=SPAN.max;
+  setQuick();
+  document.getElementById("apply").onclick=applyDates;
+  renderTab();
+}
+function populateSeasonSelect(list,defaultLabel){
+  CROP_ESTIMATES_LIST=list;
+  const sel=document.getElementById("seasonSel");
+  sel.innerHTML="";
+  const auto=document.createElement("option");
+  auto.value="";auto.textContent="Latest (auto)"+(defaultLabel?" — "+defaultLabel:"");
+  sel.appendChild(auto);
+  list.forEach(ce=>{
+    const o=document.createElement("option");
+    o.value=ce.name;o.textContent=ce.label||ce.name;
+    sel.appendChild(o);
+  });
+  sel.value=STATE.cropEstimate||"";
+  sel.onchange=()=>{
+    STATE.cropEstimate=sel.value;
+    for(const k in cache) delete cache[k];
+    renderTab();
+  };
+}
+if(document.readyState!=="loading")boot();else document.addEventListener("DOMContentLoaded",boot);
+</script>
+</body>
+{% endraw %}</html>
