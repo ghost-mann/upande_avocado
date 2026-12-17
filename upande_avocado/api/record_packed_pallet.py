@@ -2,11 +2,15 @@
 
 import frappe
 
+from upande_avocado.api._compat import payload
+
+from upande_avocado.stock.packing import post_pallet
+
 
 @frappe.whitelist()
 def record_packed_pallet():
     try:
-        data = frappe.request.get_json() or {}
+        data = payload()
         pallet_id = str(data.get("pallet_id") or "").strip()
         size = str(data.get("size") or "").strip()
         box_count = int(data.get("box_count") or 0)
@@ -15,6 +19,7 @@ def record_packed_pallet():
         grn = str(data.get("grn") or "").strip()
         batch_id = str(data.get("batch_id") or "").strip()
         packed_by = str(data.get("packed_by") or "").strip()
+        carton_type = str(data.get("carton_type") or "").strip().lower()
         if not pallet_id or not size or box_count <= 0 or weight_kg <= 0 or not batch_id:
             frappe.response.http_status_code = 400
             frappe.response["message"] = {"error": "pallet_id, size, box_count, weight_kg and batch_id are required"}
@@ -39,7 +44,10 @@ def record_packed_pallet():
                 if cold_room:
                     updates["cold_room"] = cold_room
                     updates["placed_at"] = now
+                if carton_type:
+                    updates["carton_type"] = carton_type
                 frappe.db.set_value("Pallet Record", existing, updates)
+                pallet_name = existing
             else:
                 doc = frappe.new_doc("Pallet Record")
                 doc.pallet_id = pallet_id
@@ -54,7 +62,12 @@ def record_packed_pallet():
                 if cold_room:
                     doc.cold_room = cold_room
                     doc.placed_at = now
+                if carton_type:
+                    doc.carton_type = carton_type
                 doc.insert(ignore_permissions=True)
+                pallet_name = doc.name
+            # Post the pallet's Repack in the same transaction: if stock fails, nothing is saved.
+            stock_entry = post_pallet(pallet_name)
             total_rows = frappe.db.sql(
                 "SELECT COALESCE(SUM(net_weight_kg),0) FROM `tabPallet Record` WHERE harvest_delivery_note=%s AND status IN ('Closed','In Storage','Dispatched')",
                 batch_id
@@ -68,7 +81,8 @@ def record_packed_pallet():
                 "size": size,
                 "weight_kg": weight_kg,
                 "cold_room": cold_room,
-                "batch_export_kg": round(new_export_total, 3)
+                "batch_export_kg": round(new_export_total, 3),
+                "stock_entry": stock_entry
             }
     except Exception as e:
         frappe.db.rollback()

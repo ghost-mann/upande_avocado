@@ -2,11 +2,13 @@
 
 import frappe
 
+from upande_avocado.api._compat import payload
+
 
 @frappe.whitelist()
 def record_reject_weight():
     try:
-      data = frappe.request.get_json() or {}
+      data = payload()
       weight_kg = float(data.get("weight_kg") or 0)
       grn = str(data.get("grn") or "").strip()
       batch_id = str(data.get("batch_id") or "").strip()
@@ -14,6 +16,9 @@ def record_reject_weight():
       if weight_kg <= 0 or not batch_id:
           frappe.response.http_status_code = 400
           frappe.response["message"] = {"error": "weight_kg > 0 and batch_id are required"}
+      elif frappe.db.get_value("Goods Receipt Note", grn or frappe.db.get_value("Harvest Delivery Note", batch_id, "grn_number"), "status") == "Closed":
+          frappe.response.http_status_code = 400
+          frappe.response["message"] = {"error": (grn or "This GRN") + " is closed — rejects can no longer be added"}
       else:
           emp_code = frappe.db.get_value("Employee", {"user_id": frappe.session.user}, "name") or ""
           doc = frappe.new_doc("Weight Record")

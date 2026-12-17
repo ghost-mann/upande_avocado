@@ -2,11 +2,15 @@
 
 import frappe
 
+from upande_avocado.api._compat import payload
+
+from upande_avocado.stock.packing import move_pallet
+
 
 @frappe.whitelist()
 def place_pallet_in_storage():
     try:
-        data = frappe.request.get_json() or {}
+        data = payload()
         pallet_id = str(data.get("pallet_id") or "").strip()
         cold_room = str(data.get("cold_room") or "").strip()
         placed_by = str(data.get("placed_by") or "").strip()
@@ -31,11 +35,13 @@ def place_pallet_in_storage():
                         "placed_at": frappe.utils.now_datetime()
                     }
                 )
+                stock_entry = move_pallet(pallet, cold_room)
                 frappe.db.commit()
                 frappe.response["message"] = {
                     "pallet_id": pallet_id,
                     "cold_room": cold_room,
-                    "status": "In Storage"
+                    "status": "In Storage",
+                    "stock_entry": stock_entry
                 }
     except Exception as e:
         frappe.db.rollback()
