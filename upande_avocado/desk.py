@@ -18,13 +18,29 @@ LINK = "/app/avocado-post-harvest"
 LOGO = "/assets/upande_avocado/images/upande-avocado-logo.svg"
 # the workspace sidebar's own "Link" desk icon, nested under the Avocado tile
 SUB_AREAS = ["Avocado Post Harvest"]
+WORKSPACE = "Avocado Post Harvest"
+# saved layouts that have been given the tile once: a user who then removes it keeps it removed
+GIVEN_KEY = "upande_avocado_tile_given"
+
+
+def desk_roles():
+	"""Who sees the tile and workspace: the dashboard roles in the settings, plus System Manager."""
+	from upande_avocado.stock.settings import GENERIC_ROLES, get_settings
+	from upande_avocado.stock.settings_seed import POSTING_ROLES
+
+	roles = get_settings().dashboard_roles or (set(POSTING_ROLES) - GENERIC_ROLES)
+	return {r for r in roles | {"System Manager"} if frappe.db.exists("Role", r)}
 
 
 def ensure_desktop_icon():
 	try:
 		icon = _icon()
-		_add_to_saved_layouts(icon)
-		_sub_area_icons(icon)
+		if icon:
+			roles = desk_roles()
+			_set_roles("Desktop Icon", icon.name, roles)
+			_set_roles("Workspace", WORKSPACE, roles)
+			_add_to_saved_layouts(icon, roles)
+			_sub_area_icons(icon)
 	except Exception:
 		frappe.log_error(title="Avocado: could not set up the desk tile")
 	# Frappe caches each user's desk tiles; clear them all so everyone sees the tile
@@ -46,11 +62,30 @@ def _sub_area_icons(app_icon):
 			update_modified=False)
 
 
+def _set_roles(parenttype, parent, roles):
+	"""Write the Has Role rows directly: saving the standard workspace would export it to JSON in
+	developer mode. A later JSON re-sync resets them and the next migrate writes them again."""
+	if not frappe.db.exists(parenttype, parent):
+		return
+	have = set(frappe.get_all("Has Role", filters={"parenttype": parenttype, "parent": parent, "parentfield": "roles"},
+		pluck="role"))
+	if have == roles:
+		return
+	frappe.db.delete("Has Role", {"parenttype": parenttype, "parent": parent, "parentfield": "roles"})
+	for i, role in enumerate(sorted(roles), 1):
+		frappe.get_doc({"doctype": "Has Role", "parenttype": parenttype, "parent": parent, "parentfield": "roles",
+			"role": role, "idx": i}).db_insert()
+
+
 def _icon():
 	name = frappe.db.get_value("Desktop Icon", {"label": LABEL})
 	if name:
 		icon = frappe.get_doc("Desktop Icon", name)
-		if icon.app == APP and (icon.logo_url != LOGO or icon.link != LINK):
+		if icon.app != APP:
+			# another app's "Avocado" icon: never take it over
+			frappe.log_error(title=f"Avocado: desk icon '{LABEL}' belongs to {icon.app}; avocado tile not set up")
+			return None
+		if icon.logo_url != LOGO or icon.link != LINK:
 			icon.db_set({"logo_url": LOGO, "link": LINK}, update_modified=False)
 		return icon
 	icon = frappe.get_doc({
@@ -63,31 +98,63 @@ def _icon():
 	return icon
 
 
-def _add_to_saved_layouts(icon):
-	"""Append the tile to every saved layout that lacks it; where it is already there only this
-	app's logo is refreshed (the user may have moved or hidden it)."""
+def _given():
+	try:
+		return set(json.loads(frappe.db.get_default(GIVEN_KEY) or "[]") or [])
+	except (TypeError, ValueError):
+		return set()
+
+
+def _add_to_saved_layouts(icon, roles):
+	"""Put the tile into the saved layout of each user with an avocado role, once; take this app's
+	tile out of the layouts of users without one. Where it is already there only the logo is refreshed."""
 	if not frappe.db.exists("DocType", "Desktop Layout"):
 		return
 	entry = {k: icon.get(k) for k in ("label", "icon_type", "link_type", "link", "link_to", "logo_url", "app",
 		"standard", "icon", "bg_color")}
 	entry.update(name=icon.name, idx=0, restrict_removal=0, icon_image=None, parent_icon=None, hidden=0, child_icons=[])
-	for row in frappe.get_all("Desktop Layout", fields=["name", "layout"]):
+	given = _given()
+	for row in frappe.get_all("Desktop Layout", fields=["name", "user", "layout"]):
 		try:
 			layout = json.loads(row.layout or "[]")
 		except ValueError:
 			continue
 		if not isinstance(layout, list):
 			continue
+		user = row.user or row.name
+		allowed = user == "Administrator" or bool(roles & set(frappe.get_roles(user)))
 		mine = _find(layout, icon.label)
-		if mine is None:
+		if not allowed:
+			if not _remove_mine(layout, icon.label):
+				continue
+		elif mine is None:
+			if row.name in given:
+				continue  # the user took it off their desk
 			layout.append(entry)
-		elif mine.get("app") == APP and mine.get("logo_url") != LOGO:
-			mine["logo_url"] = LOGO
+			given.add(row.name)
 		else:
-			continue
+			given.add(row.name)
+			if mine.get("app") != APP or mine.get("logo_url") == LOGO:
+				continue
+			mine["logo_url"] = LOGO
 		frappe.db.set_value("Desktop Layout", row.name, "layout", json.dumps(layout), update_modified=False)
 		frappe.cache.hdel("desktop_icons", row.name)
 		frappe.cache.hdel("bootinfo", row.name)
+	frappe.db.set_default(GIVEN_KEY, json.dumps(sorted(given)))
+
+
+def _remove_mine(entries, label):
+	"""Drop this app's tile from a layout (nested folders too); True if something was removed."""
+	removed = False
+	for e in list(entries or []):
+		if not isinstance(e, dict):
+			continue
+		if e.get("label") == label and e.get("app") == APP:
+			entries.remove(e)
+			removed = True
+		elif _remove_mine(e.get("child_icons"), label):
+			removed = True
+	return removed
 
 
 def _find(entries, label):

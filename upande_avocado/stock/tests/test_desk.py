@@ -36,9 +36,11 @@ class TestAvocadoDesk(IntegrationTestCase):
 	def test_icon_in_saved_layout(self):
 		user = "avocado-desk-test@example.com"
 		if not frappe.db.exists("User", user):
-			frappe.get_doc({"doctype": "User", "email": user, "first_name": "D", "send_welcome_email": 0}).insert(
-				ignore_permissions=True)
+			frappe.get_doc({"doctype": "User", "email": user, "first_name": "D", "send_welcome_email": 0,
+				"roles": [{"role": "Packhouse Receiver"}]}).insert(ignore_permissions=True)
 		frappe.db.delete("Desktop Layout", {"name": user})
+		frappe.get_doc("User", user).add_roles("Packhouse Receiver")
+		frappe.db.set_default(desk.GIVEN_KEY, None)
 		frappe.get_doc({"doctype": "Desktop Layout", "user": user, "name": user,
 			"layout": json.dumps([{"label": "Something else"}])}).db_insert()
 		desk.ensure_desktop_icon()

@@ -86,7 +86,9 @@ def ensure_settings(sources=None, from_dump=False):
 		return not (df and df.fieldtype == "Link" and not frappe.db.exists(df.options, v))
 
 	def fill(field, *values, source=False):
-		if s.get(field) in (None, "", 0) or (fresh and source and values and usable(field, values[0])):
+		# 0 counts as empty only before the first save: after that a 0 is the manager's choice
+		if s.get(field) in (None, "") or (fresh and s.get(field) == 0) or (
+				fresh and source and values and usable(field, values[0])):
 			for v in values:
 				if usable(field, v):
 					s.set(field, v)

@@ -25,3 +25,7 @@ class AvocadoPostHarvestSettings(Document):
 
 	def on_update(self):
 		frappe.clear_document_cache(self.doctype, self.name)
+		if not frappe.flags.in_install and not frappe.flags.in_migrate:
+			from upande_avocado.desk import ensure_desktop_icon
+
+			ensure_desktop_icon()  # who sees the tile follows the dashboard roles

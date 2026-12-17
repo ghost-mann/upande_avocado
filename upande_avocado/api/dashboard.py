@@ -3,6 +3,7 @@
 import frappe
 
 from upande_avocado.stock.settings import get_settings
+from upande_avocado.api._compat import get_all_if_exists
 
 
 def size_list():
@@ -23,7 +24,6 @@ def cold_room_cards():
             "capacity_pct": pct, "warn": bool(max_p and pct >= st.cold_room_warn_pct)})
     return out
 
-from upande_avocado.api._compat import get_all_if_exists
 
 
 @frappe.whitelist()
