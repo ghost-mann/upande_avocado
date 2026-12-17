@@ -3,12 +3,27 @@
 import frappe
 
 
+def _avocado_invoice_lines():
+    from upande_avocado.stock.settings import get_settings
+
+    st = get_settings()
+    codes = {"Avocado", st.reject_item, *st.carton_items.values()} - {None, ""}
+    in_list = ", ".join(frappe.db.escape(c) for c in sorted(codes))
+    return (
+        "(SELECT parent, SUM(qty) AS qty FROM `tabSales Invoice Item` "
+        f"WHERE item_code IN ({in_list}) GROUP BY parent)"
+    )
+
+
 @frappe.whitelist()
 def post_harvest_dashboard():
     # Avocado Post Harvest Dashboard
     # api_method: upande_avocado.post_harvest_dashboard
 
     try:
+        # One row per invoice (summed avocado lines), so invoice totals are never multiplied by its
+        # line count. Avocado items: the old 'Avocado' plus the stock-flow carton and reject items.
+        AVO_SII = _avocado_invoice_lines()
         tab = (frappe.form_dict.get("tab") or "overview").strip()
         today = str(frappe.utils.nowdate())
         from_date = frappe.form_dict.get("from_date") or today
@@ -44,12 +59,12 @@ def post_harvest_dashboard():
             pi = frappe.db.sql("""SELECT COUNT(*) AS c, COALESCE(SUM(total_value),0) AS v,
                 COALESCE(SUM(net_kgs),0) AS kg FROM `tabAvocado Proforma Invoice` WHERE docstatus < 2""", as_dict=True)
 
-            si = frappe.db.sql("""
+            si = frappe.db.sql(f"""
                 SELECT COUNT(DISTINCT si.name) AS c,
                        COALESCE(SUM(si.grand_total),0) AS total,
                        COALESCE(SUM(si.outstanding_amount),0) AS outstanding
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2""", as_dict=True)
 
             # ── Crop Estimate vs Actual — per block YTD (crates), retained for donut ──
@@ -145,11 +160,11 @@ def post_harvest_dashboard():
                 SELECT name, COALESCE(net_kgs,0) AS net_kg, COALESCE(total_value,0) AS value
                 FROM `tabAvocado Proforma Invoice` WHERE docstatus < 2
                 ORDER BY creation DESC LIMIT 200""", as_dict=True)
-            non_export_list = frappe.db.sql("""
+            non_export_list = frappe.db.sql(f"""
                 SELECT si.name AS name, MAX(si.customer_name) AS customer,
                        MAX(si.grand_total) AS total, MAX(si.outstanding_amount) AS outstanding
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2 GROUP BY si.name ORDER BY MAX(si.posting_date) DESC LIMIT 200""", as_dict=True)
 
             out["drills"] = {
@@ -485,42 +500,42 @@ def post_harvest_dashboard():
 
         # ─────────────────────── NON-EXPORT INVOICES ───────────────────────
         elif tab == "non_export_invoices":
-            totals = frappe.db.sql("""
+            totals = frappe.db.sql(f"""
                 SELECT COUNT(DISTINCT si.name) AS invoices,
                        COALESCE(SUM(si.grand_total),0) AS total_amount,
                        COALESCE(SUM(si.outstanding_amount),0) AS outstanding,
                        COALESCE(SUM(si.paid_amount),0) AS paid
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2""", as_dict=True)
             t = totals[0] if totals else {}
 
-            by_customer = frappe.db.sql("""
+            by_customer = frappe.db.sql(f"""
                 SELECT si.customer_name, COUNT(DISTINCT si.name) AS invoices,
                        COALESCE(SUM(sii.qty),0) AS qty,
                        COALESCE(SUM(si.grand_total),0) AS total,
                        COALESCE(SUM(si.outstanding_amount),0) AS outstanding
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2
                 GROUP BY si.customer_name ORDER BY total DESC LIMIT 20""", as_dict=True)
 
-            by_status = frappe.db.sql("""
+            by_status = frappe.db.sql(f"""
                 SELECT IFNULL(si.status,'—') AS status, COUNT(DISTINCT si.name) AS invoices,
                        COALESCE(SUM(si.grand_total),0) AS total,
                        COALESCE(SUM(si.outstanding_amount),0) AS outstanding
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2
                 GROUP BY si.status ORDER BY invoices DESC""", as_dict=True)
 
-            invoices = frappe.db.sql("""
+            invoices = frappe.db.sql(f"""
                 SELECT si.name, si.customer_name, si.posting_date, si.due_date,
                        COALESCE(SUM(sii.qty),0) AS qty,
                        si.grand_total, si.paid_amount, si.outstanding_amount,
                        si.status, si.currency
                 FROM `tabSales Invoice` si
-                INNER JOIN `tabSales Invoice Item` sii ON sii.parent = si.name AND sii.item_code = 'Avocado'
+                INNER JOIN {AVO_SII} sii ON sii.parent = si.name
                 WHERE si.docstatus < 2
                 GROUP BY si.name, si.customer_name, si.posting_date, si.due_date,
                          si.grand_total, si.paid_amount, si.outstanding_amount, si.status, si.currency

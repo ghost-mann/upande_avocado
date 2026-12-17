@@ -371,6 +371,7 @@ doc_events = {
 override_whitelisted_methods.update({
  "upande_avocado.complete_intake": "upande_avocado.api.complete_intake.complete_intake",
  "upande_avocado.close_grn": "upande_avocado.api.close_grn.close_grn",
+ "upande_avocado.avocado_stock_health": "upande_avocado.api.avocado_stock_health.avocado_stock_health",
 })
 
 scheduler_events = {
