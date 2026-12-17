@@ -1,77 +1,50 @@
-"""Ported from Server Script 'avocado.create_invoice' (v15 kaitet-group, modified 2026-05-11)."""
+"""Draft a standard Sales Invoice from a dispatch form's Delivery Note.
+
+Replaces the v15 script that wrote the never-used 'Avocado Sales Invoice'.
+"""
 
 import frappe
+
+from upande_avocado.api._compat import payload
 
 
 @frappe.whitelist()
 def create_invoice():
     try:
-        data = frappe.request.get_json() or {}
-        size = str(data.get("size") or "").strip()
-        consignee = str(data.get("consignee") or "").strip()
-        truck = str(data.get("truck") or "").strip()
-        pallet_count = int(data.get("pallet_count") or 0)
-        created_by = str(data.get("created_by") or "").strip()
-        if not size or not consignee or not truck or pallet_count <= 0:
+        data = payload()
+        form = str(data.get("dispatch_form") or "").strip()
+        dn = frappe.db.get_value("Avocado Dispatch Form", form, "delivery_note") if form else None
+        if not dn:
             frappe.response.http_status_code = 400
-            frappe.response["message"] = {"error": "size, consignee, truck and pallet_count > 0 are required"}
+            frappe.response["message"] = {
+                "error": "Give dispatch_form of a submitted dispatch form; invoices are made from its Delivery Note"
+            }
+            return
+        existing = frappe.db.get_value(
+            "Sales Invoice Item", {"delivery_note": dn, "docstatus": ["<", 2]}, "parent"
+        )
+        if existing:
+            si = frappe.get_doc("Sales Invoice", existing)
         else:
-            available = frappe.db.count(
-                "Pallet Record",
-                {"size": size, "status": "In Storage"}
-            )
-            if pallet_count > available:
-                frappe.response.http_status_code = 400
-                frappe.response["message"] = {
-                    "error": "Requested " + str(pallet_count) + " pallets but only " + str(available) + " available for size " + size
-                }
-            else:
-                last_inv = frappe.db.get_value(
-                    "Avocado Sales Invoice",
-                    {},
-                    "invoice_no",
-                    order_by="creation desc"
-                )
-                next_num = 1
-                if last_inv:
-                    last_num = int(str(last_inv).split("-")[-1])
-                    next_num = last_num + 1
-                invoice_no = "INV-" + str(frappe.utils.now_datetime().year) + "-" + str(next_num).zfill(4)
-                totals = frappe.db.sql(
-                    "SELECT SUM(box_count) as boxes, SUM(net_weight_kg) as weight FROM `tabPallet Record` WHERE size=%s AND status='In Storage' LIMIT %s",
-                    (size, pallet_count),
-                    as_dict=True
-                )
-                total_boxes = 0
-                total_weight = 0.0
-                if totals:
-                    total_boxes = int(totals[0].get("boxes") or 0)
-                    total_weight = round(float(totals[0].get("weight") or 0), 2)
-                doc = frappe.new_doc("Avocado Sales Invoice")
-                doc.invoice_no = invoice_no
-                doc.consignee = consignee
-                doc.truck = truck
-                doc.size = size
-                doc.pallet_count = pallet_count
-                doc.total_boxes = total_boxes
-                doc.total_weight_kg = total_weight
-                doc.status = "Draft"
-                doc.created_by = created_by
-                doc.created_at = frappe.utils.now_datetime()
-                doc.insert(ignore_permissions=True)
-                frappe.db.commit()
-                frappe.response["message"] = {
-                    "invoice_id": doc.name,
-                    "invoice_no": invoice_no,
-                    "consignee": consignee,
-                    "size": size,
-                    "pallets": pallet_count,
-                    "boxes": total_boxes,
-                    "weight_kg": total_weight,
-                    "status": "Draft"
-                }
+            from erpnext.stock.doctype.delivery_note.delivery_note import make_sales_invoice
+
+            si = make_sales_invoice(dn)
+            si.update_stock = 0
+            si.flags.ignore_permissions = True
+            si.insert()
+            frappe.db.commit()
+        frappe.response["message"] = {
+            "invoice_id": si.name,
+            "invoice_no": si.name,
+            "consignee": si.customer,
+            "delivery_note": dn,
+            "cartons": sum(r.qty for r in si.items),
+            "grand_total": si.grand_total,
+            "currency": si.currency,
+            "status": "Draft" if si.docstatus == 0 else "Submitted",
+        }
     except Exception as e:
         frappe.db.rollback()
-        frappe.log_error("create_invoice", str(e))
+        frappe.log_error("create_invoice", frappe.get_traceback())
         frappe.response.http_status_code = 500
         frappe.response["message"] = {"error": str(e)}

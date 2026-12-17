@@ -14,10 +14,12 @@ ITEMS = [
 	("Hass Avocado Reject", "Kg", 0, "reject_item"),
 ]
 
+# (warehouse to create if none of the preferred ones exist, settings field, preferred existing names)
+# Live v16 already has packhouse warehouses (checked 2026-12-17); reuse them instead of duplicating.
 WAREHOUSES = [
-	("Avocado Intake", "intake_warehouse"),
-	("Avocado Packed", "packed_warehouse"),
-	("Avocado Rejects", "reject_warehouse"),
+	("Avocado Intake", "intake_warehouse", ["Avocado Packhouse Receiving"]),
+	("Avocado Packed", "packed_warehouse", ["Avocado Packhouse Grading"]),
+	("Avocado Rejects", "reject_warehouse", ["Avocado Packhouse Non Export"]),
 ]
 
 PURPOSES = "Intake\nOver-pack top-up\nPack\nRejects\nShrinkage\nCold room move"
@@ -48,7 +50,10 @@ SO_FIELDS = [
 	("avocado_customs_tariff_no", "Customs tariff no", "Data", None),
 	("avocado_freight_value", "Freight", "Currency", "currency"),
 	("avocado_insurance_cost", "Insurance", "Currency", "currency"),
+	("avocado_gross_kgs", "Gross kg", "Float", None),
 ]
+
+PROFORMA_PRINT_FORMAT = "Avocado Proforma (Sales Order)"
 
 
 def ensure_setup():
@@ -61,10 +66,13 @@ def ensure_setup():
 		if not settings.get(key):
 			settings.set(key, code)
 	abbr = frappe.db.get_value("Company", COMPANY, "abbr")
-	for wname, key in WAREHOUSES:
-		wh = _ensure_warehouse(wname, abbr)
-		if not settings.get(key):
-			settings.set(key, wh)
+	for wname, key, preferred in WAREHOUSES:
+		if settings.get(key):
+			continue
+		existing = [f"{p} - {abbr}" for p in preferred if frappe.db.exists("Warehouse", f"{p} - {abbr}")]
+		settings.set(key, existing[0] if existing else _ensure_warehouse(wname, abbr))
+	for code, _uom, _b, key in ITEMS:
+		_ensure_item_default(settings.get(key), settings.packed_warehouse)
 	# A Single never saved picks up the user's default company (e.g. "Kaitet Group"); the
 	# settings company must be the one that owns the avocado warehouses.
 	if frappe.db.get_value("Warehouse", settings.intake_warehouse, "company") != settings.company:
@@ -74,7 +82,11 @@ def ensure_setup():
 	if not settings.auto_close_idle_hours:
 		settings.auto_close_idle_hours = 48
 	if not settings.shrinkage_account:
-		settings.shrinkage_account = frappe.db.get_value("Company", COMPANY, "stock_adjustment_account")
+		settings.shrinkage_account = frappe.db.get_value("Company", COMPANY, "stock_adjustment_account") or (
+			f"Stock Adjustment - {abbr}" if frappe.db.exists("Account", f"Stock Adjustment - {abbr}") else None
+		)
+	if not settings.cogs_account:
+		settings.cogs_account = frappe.db.get_value("Company", COMPANY, "default_expense_account") or None
 	if not settings.cost_center:
 		abbr_cc = f"Avocado Packhouse - {abbr}"
 		settings.cost_center = abbr_cc if frappe.db.exists("Cost Center", abbr_cc) else frappe.db.get_value(
@@ -83,6 +95,19 @@ def ensure_setup():
 	settings.flags.ignore_permissions = True
 	settings.save()
 	_ensure_custom_fields()
+	_ensure_print_format()
+
+
+def _ensure_print_format():
+	import os
+
+	html = open(os.path.join(os.path.dirname(__file__), "proforma_sales_order.html")).read()
+	if frappe.db.exists("Print Format", PROFORMA_PRINT_FORMAT):
+		frappe.db.set_value("Print Format", PROFORMA_PRINT_FORMAT, "html", html)
+		return
+	frappe.get_doc({"doctype": "Print Format", "name": PROFORMA_PRINT_FORMAT, "doc_type": "Sales Order",
+		"module": "Upande Avocado", "standard": "No", "custom_format": 1, "print_format_type": "Jinja",
+		"html": html, "disabled": 0}).insert(ignore_permissions=True)
 
 
 def _ensure_uom(name):
@@ -110,6 +135,16 @@ def _ensure_item(code, uom, batched):
 			"allow_negative_stock": 0,
 		}
 	).insert(ignore_permissions=True)
+
+
+def _ensure_item_default(item_code, warehouse):
+	"""Sales Order / Delivery Note need a default warehouse per company for new lines."""
+	item = frappe.get_doc("Item", item_code)
+	if any(d.company == COMPANY for d in item.item_defaults):
+		return
+	item.append("item_defaults", {"company": COMPANY, "default_warehouse": warehouse})
+	item.flags.ignore_permissions = True
+	item.save()
 
 
 def _ensure_warehouse(wname, abbr):
@@ -183,4 +218,12 @@ def _ensure_custom_fields():
 			"Sales Order": so,
 		},
 		update=True,
+		# Skip re-validating the whole target doctype: a site's unrelated broken fields (kaitet.local's
+		# Sales Order links a missing "Consignee" doctype) must not block these simple fields.
+		# Migrate/patches already run with this on.
+		ignore_validate=True,
 	)
+	# create_custom_fields does not always add the columns (seen on 16.27); make sure they exist.
+	for dt in ("Stock Entry", "Batch", "Pallet Record", "Goods Receipt Note", "Avocado Dispatch Form", "Sales Order"):
+		frappe.clear_cache(doctype=dt)
+		frappe.db.updatedb(dt)

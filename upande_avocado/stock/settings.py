@@ -18,4 +18,5 @@ def get_settings():
 		auto_close_idle_hours=int(s.auto_close_idle_hours or 48),
 		shrinkage_account=s.shrinkage_account,
 		cost_center=s.cost_center,
+		cogs_account=s.cogs_account,
 	)

@@ -50,3 +50,41 @@ def make_pallet(grn, hdn, box_count, kg, cold_room=None, carton_type="4kg", size
 	).insert(ignore_permissions=True)
 	post_pallet(pid)
 	return pid
+
+
+def make_sales_order(lines, customer="Avoil Industries Ltd"):
+	"""lines: {item_code: (qty, rate)}; one submitted Sales Order (the proforma)."""
+	so = frappe.get_doc(
+		{"doctype": "Sales Order", "company": "Kaitet Ltd.", "customer": customer,
+			"transaction_date": frappe.utils.today(), "delivery_date": frappe.utils.add_days(frappe.utils.today(), 7),
+			"items": [{"item_code": code, "qty": qty, "rate": rate, "uom": "Carton",
+				"warehouse": "Avocado Cold Room 1 - KL"} for code, (qty, rate) in lines.items()]}
+	)
+	so.custom_sales_order_type = "Avocados"
+	so.custom_business_unit = "Lokitela Orchards"
+	so.custom_farm = "Lokitela"
+	# kaitet.local still marks flower-order fields (Consignee, Number of Boxes...) mandatory;
+	# live v16 does not (checked 2026-12-17), so the test skips that stale rule.
+	so.flags.ignore_mandatory = True
+	so.insert(ignore_permissions=True)
+	so.submit()
+	return so.name
+
+
+def make_dispatch_form(sales_order, pallet_ids):
+	rows = []
+	for pid in pallet_ids:
+		p = frappe.db.get_value("Pallet Record", pid, ["box_count", "net_weight_kg", "carton_type", "size"], as_dict=True)
+		rows.append({"pallet": pid, "cartons": p.box_count, "net_weight_kg": p.net_weight_kg,
+			"carton_kg_type": p.carton_type, "count_size": p.size})
+		frappe.db.set_value("Pallet Record", pid, "status", "Dispatched")
+	req = {f: "T" for f in ("commercial_invoice_no", "shipping_booking_no", "importer", "container_no",
+		"port_of_discharge", "destination", "cultivar", "ggn_no", "genset_no", "seal_no", "vehicle_no", "trailer_no")}
+	doc = frappe.get_doc(
+		{"doctype": "Avocado Dispatch Form", "naming_series": "PHF-.YYYY.-.####", "issue_date": frappe.utils.today(),
+			"dm_smartfresh_tier": frappe.get_meta("Avocado Dispatch Form").get_field("dm_smartfresh_tier").options.split("\n")[1],
+			"set_point": 5, "stepdown_1": 5, "stepdown_2": 5, "oxygen_pct": 5, "co2_pct": 5,
+			"sales_order": sales_order, "pallets": rows, **req}
+	)
+	doc.insert(ignore_permissions=True)
+	return doc

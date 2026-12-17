@@ -21,7 +21,8 @@
   "close_section",
   "auto_close_idle_hours",
   "shrinkage_account",
-  "cost_center"
+  "cost_center",
+  "cogs_account"
  ],
  "fields": [
   {
@@ -118,6 +119,13 @@
    "label": "Cost centre",
    "fieldtype": "Link",
    "options": "Cost Center"
+  },
+  {
+   "fieldname": "cogs_account",
+   "label": "Cost of sales account (Delivery Notes)",
+   "fieldtype": "Link",
+   "options": "Account",
+   "description": "Expense account for avocado Delivery Notes. Stock is valued at zero, so this posts nothing, but ERPNext requires it."
   }
  ],
  "permissions": [
@@ -142,7 +150,7 @@
  "states": [],
  "track_changes": 1,
  "creation": "2026-12-17 12:00:00.000000",
- "modified": "2026-12-17 13:00:00.000000",
+ "modified": "2026-12-17 14:00:00.000000",
  "modified_by": "Administrator",
  "owner": "Administrator"
 }

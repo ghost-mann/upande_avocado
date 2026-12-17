@@ -84,6 +84,7 @@ app_license = "mit"
 
 # before_install = "upande_avocado.install.before_install"
 after_install = "upande_avocado.stock.setup.ensure_setup"
+after_migrate = ["upande_avocado.stock.setup.ensure_setup"]
 
 # Uninstallation
 # ------------
@@ -375,3 +376,8 @@ override_whitelisted_methods.update({
 scheduler_events = {
 	"hourly": ["upande_avocado.stock.grn_close.auto_close_idle"],
 }
+
+doc_events.setdefault("Avocado Dispatch Form", {}).update({
+	"on_submit": "upande_avocado.stock.dispatch.on_submit",
+	"on_cancel": "upande_avocado.stock.dispatch.on_cancel",
+})

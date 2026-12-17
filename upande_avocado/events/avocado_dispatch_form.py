@@ -10,7 +10,9 @@ def auto_populate_from_pi(doc, method=None):
     if doc.get('prepared_by') == 'user':
         doc.prepared_by = None
 
-    if doc.proforma_invoice:
+    if doc.get('sales_order'):
+        _populate_from_sales_order(doc)
+    elif doc.proforma_invoice:
         pi = frappe.get_doc('Avocado Proforma Invoice', doc.proforma_invoice)
 
         # --- Exporter (from Export Settings preview fields on the PI) ---
@@ -57,11 +59,40 @@ def auto_populate_from_pi(doc, method=None):
         doc.prepared_by = frappe.session.user
 
 
+def _populate_from_sales_order(doc):
+    """Fill the form's own fields from the container's Sales Order (the proforma since 2026-12)."""
+    so = frappe.get_doc('Sales Order', doc.sales_order)
+    fill = {
+        'importer': so.customer_name,
+        'container_no': so.get('avocado_container_no'),
+        'shipping_line': so.get('avocado_shipping_line'),
+        'shipping_booking_no': so.get('avocado_booking_no'),
+        'port_of_discharge': so.get('avocado_port_of_entry'),
+        'etd_mombasa': so.get('avocado_etd_msa'),
+        'eta_destination': so.get('avocado_eta_pod'),
+        'consignee_address': so.get('avocado_consignee_address'),
+        'consignee_vat': so.get('avocado_consignee_vat'),
+        'consignee_eori': so.get('avocado_consignee_eori'),
+        'phytosanitary_no': so.get('avocado_phytosanitary_no'),
+        'eur1_no': so.get('avocado_eur1_no'),
+        'customs_tariff_no': so.get('avocado_customs_tariff_no') or '0804.40.00',
+        'commercial_invoice_no': so.name,
+    }
+    for field, value in fill.items():
+        if value and not doc.get(field):
+            doc.set(field, value)
+
+
 def recalculate_totals(doc, method=None):
     """Server Script 'Avocado Dispatch Form - Recalculate Totals' (Before Save)."""
     # Recompute totals from pallet manifest if pallets are present
     if doc.pallets:
         doc.total_pallets = len(doc.pallets)
-        doc.total_cartons = sum((p.box_count or 0) for p in doc.pallets)
-        doc.total_net_kg = round(sum((p.net_weight_kg or 0) for p in doc.pallets), 1)
-        doc.total_gross_kg = round(sum((p.gross_weight_kg or 0) for p in doc.pallets), 1)
+        # Pallet rows hold `cartons` (there is no box_count / gross_weight_kg on the row; the v15
+        # Server Script read them through safe_exec, which returned None instead of raising).
+        doc.total_cartons = sum((p.get("cartons") or 0) for p in doc.pallets)
+        doc.total_cartons_4kg = sum((p.get("cartons") or 0) for p in doc.pallets
+            if str(p.get("carton_kg_type") or "").lower().replace(" ", "") == "4kg")
+        doc.total_cartons_10kg = sum((p.get("cartons") or 0) for p in doc.pallets
+            if str(p.get("carton_kg_type") or "").lower().replace(" ", "") == "10kg")
+        doc.total_net_kg = round(sum((p.get("net_weight_kg") or 0) for p in doc.pallets), 1)
