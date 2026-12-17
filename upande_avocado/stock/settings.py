@@ -4,7 +4,7 @@ import frappe
 
 
 def get_settings():
-	s = frappe.get_cached_doc("Avocado Stock Settings")
+	s = frappe.get_single("Avocado Stock Settings")
 	return frappe._dict(
 		company=s.company,
 		go_live_date=s.go_live_date,

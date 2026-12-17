@@ -2,18 +2,21 @@
 
 import frappe
 
+from upande_avocado.api._compat import payload
+from upande_avocado.stock.grn_close import close_grn
+
 
 @frappe.whitelist()
 def complete_batch():
     try:
-        data = frappe.request.get_json() or {}
+        data = payload()
         batch_id = str(data.get("batch_id") or "").strip()
         if not batch_id:
             frappe.response.http_status_code = 400
             frappe.response["message"] = {"error": "batch_id is required"}
         else:
             batch = frappe.db.get_value(
-                "Harvest Batch",
+                "Harvest Delivery Note",
                 batch_id,
                 ["name", "batch_id", "grn_number", "status"],
                 as_dict=True
@@ -25,7 +28,13 @@ def complete_batch():
                 frappe.response.http_status_code = 409
                 frappe.response["message"] = {"error": "Batch is already Closed"}
             else:
-                frappe.db.set_value("Harvest Batch", batch_id, "status", "Closed")
+                frappe.db.set_value("Harvest Delivery Note", batch_id, "status", "Closed")
+                grn_closed = None
+                if batch.grn_number and not frappe.db.exists(
+                    "Harvest Delivery Note", {"grn_number": batch.grn_number, "status": ["!=", "Closed"]}
+                ):
+                    # Last HDN of the GRN done: close the GRN (posts rejects + shrinkage).
+                    grn_closed = close_grn(batch.grn_number)
                 idled_lines = []
                 if batch.grn_number:
                     lines = frappe.get_all(
@@ -46,7 +55,8 @@ def complete_batch():
                     "batch_display_id": batch.batch_id,
                     "grn": batch.grn_number,
                     "status": "Closed",
-                    "idled_lines": idled_lines
+                    "idled_lines": idled_lines,
+                    "grn_closed": grn_closed
                 }
     except Exception as e:
         frappe.db.rollback()

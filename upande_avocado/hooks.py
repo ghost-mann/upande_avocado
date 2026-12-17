@@ -369,4 +369,9 @@ doc_events = {
 # --- avocado stock endpoints (hand-written; keep outside the generated block above) ---
 override_whitelisted_methods.update({
  "upande_avocado.complete_intake": "upande_avocado.api.complete_intake.complete_intake",
+ "upande_avocado.close_grn": "upande_avocado.api.close_grn.close_grn",
 })
+
+scheduler_events = {
+	"hourly": ["upande_avocado.stock.grn_close.auto_close_idle"],
+}
