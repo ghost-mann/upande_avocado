@@ -9,6 +9,8 @@ Needs Frappe v16 with these apps installed first (declared in `hooks.py` `requir
 - **ERPNext v16**: items, warehouses, Stock Entry, Sales Order, Delivery Note, Sales Invoice
 - **upande_core** ([upandeltd/Upande-Core](https://github.com/upandeltd/Upande-Core)): the Farm doctype
 
+
+
 ```bash
 cd $PATH_TO_YOUR_BENCH
 bench get-app $URL_OF_THIS_REPO --branch master
