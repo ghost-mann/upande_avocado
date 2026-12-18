@@ -74,6 +74,7 @@
   "access_tab",
   "posting_roles",
   "dashboard_roles",
+  "allow_v15_import",
   "dashboard_tab",
   "refresh_seconds",
   "cold_room_warn_pct",
@@ -464,6 +465,14 @@
    "description": "System Manager always can. Keep generic ERPNext roles (Stock User, Accounts User) out: they are shared with other farms."
   },
   {
+   "fieldname": "allow_v15_import",
+   "fieldtype": "Check",
+   "default": "0",
+   "permlevel": 1,
+   "label": "Allow the one-time v15 data import",
+   "description": "Lets a System Manager copy avocado records from v15 into this site over the API (upande_avocado.stock.v15_import). Untick it once the copy is done."
+  },
+  {
    "fieldname": "dashboard_tab",
    "fieldtype": "Tab Break",
    "label": "Dashboard"
@@ -500,7 +509,7 @@
  "editable_grid": 0,
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2026-12-17 23:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Avocado Post Harvest Settings",

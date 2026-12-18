@@ -13,6 +13,7 @@
   "col_break_1",
   "harvest_year",
   "harvest_number",
+  "harvest_start_date",
   "section_defaults",
   "fruits_per_crate",
   "default_kg_per_crate",
@@ -53,6 +54,12 @@
    "options": "1st\n2nd\n3rd\n4th\n5th"
   },
   {
+   "fieldname": "harvest_start_date",
+   "fieldtype": "Date",
+   "label": "Harvest Start Date",
+   "description": "First day of this harvest window. Used to bound 'actual' data live against this season's own dates instead of the whole calendar year — leave blank to fall back to calendar-year scoping."
+  },
+  {
    "fieldname": "section_defaults",
    "fieldtype": "Section Break",
    "label": "Defaults"
@@ -86,7 +93,7 @@
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "links": [],
- "modified": "2026-12-09 18:48:40.110586",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Crop Estimate",

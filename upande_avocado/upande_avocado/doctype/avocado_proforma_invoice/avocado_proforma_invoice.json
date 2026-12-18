@@ -30,6 +30,7 @@
   "consignee_eori",
   "notify_name",
   "notify_address",
+  "custom_currency",
   "col_break_2",
   "shipping_line",
   "ship_name",
@@ -199,6 +200,14 @@
    "read_only": 1
   },
   {
+   "fieldname": "custom_currency",
+   "fieldtype": "Link",
+   "label": "Currency",
+   "options": "Currency",
+   "reqd": 1,
+   "allow_on_submit": 1
+  },
+  {
    "fieldname": "col_break_2",
    "fieldtype": "Column Break"
   },
@@ -333,26 +342,26 @@
   {
    "fieldname": "total_fob",
    "fieldtype": "Currency",
-   "label": "Total FOB (\u20ac)",
+   "label": "Total FOB (€)",
    "options": "EUR",
    "read_only": 1
   },
   {
    "fieldname": "freight_value",
    "fieldtype": "Currency",
-   "label": "Freight Value (\u20ac)",
+   "label": "Freight Value (€)",
    "options": "EUR"
   },
   {
    "fieldname": "insurance_cost",
    "fieldtype": "Currency",
-   "label": "Insurance Cost (\u20ac)",
+   "label": "Insurance Cost (€)",
    "options": "EUR"
   },
   {
    "fieldname": "total_value",
    "fieldtype": "Currency",
-   "label": "TOTAL VALUE (\u20ac)",
+   "label": "TOTAL VALUE (€)",
    "options": "EUR",
    "read_only": 1
   },
@@ -387,7 +396,7 @@
  "index_web_pages_for_search": 1,
  "is_submittable": 1,
  "links": [],
- "modified": "2026-12-17 14:00:00.000000",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Avocado Proforma Invoice",

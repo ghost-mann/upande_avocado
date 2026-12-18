@@ -12,7 +12,8 @@
   "cartons",
   "net_weight_kg",
   "packing_code",
-  "selected"
+  "selected",
+  "custom_consignee"
  ],
  "fields": [
   {
@@ -76,13 +77,19 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "label": "Pick"
+  },
+  {
+   "fieldname": "custom_consignee",
+   "fieldtype": "Link",
+   "label": "Consignee",
+   "options": "Avocado Consignee"
   }
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
  "istable": 1,
  "links": [],
- "modified": "2026-05-17 20:32:07.624847",
+ "modified": "2026-12-18 10:00:00.000000",
  "modified_by": "Administrator",
  "module": "Upande Avocado",
  "name": "Pallet Allocation Item",

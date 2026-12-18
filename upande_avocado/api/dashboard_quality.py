@@ -90,7 +90,7 @@ def dashboard_quality():
         block_rows = frappe.db.sql(
             'SELECT hdn.block AS block, COALESCE(SUM(wr.weight_kg), 0) AS kg, COUNT(*) AS cnt '
             'FROM `tabWeight Record` wr '
-            'JOIN `tabHarvest Delivery Note` hdn ON hdn.name = wr.batch_id '
+            'JOIN `tabHarvest Delivery Note` hdn ON hdn.name = wr.harvest_delivery_note '
             "WHERE wr.record_type = 'Reject' AND " + wr['clause'] + wr_block_filter +
             " AND IFNULL(hdn.block, '') != '' "
             'GROUP BY hdn.block ORDER BY kg DESC LIMIT 20',

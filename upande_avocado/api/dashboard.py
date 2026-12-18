@@ -92,7 +92,7 @@ def dashboard():
         active_batches_count = len([b for b in period_batches if b.status in ("Received", "In Transit")])
 
         flrs_period_rows = frappe.db.sql(
-            "SELECT COUNT(*) FROM `tabField Loading Record` WHERE DATE(departed_at)>=%s AND DATE(departed_at)<=%s",
+            "SELECT COUNT(*) FROM `tabHarvest Delivery Note` WHERE DATE(creation)>=%s AND DATE(creation)<=%s",
             (start_d, end_d)
         )
         delivery_notes_period = int((flrs_period_rows[0][0] if flrs_period_rows else 0) or 0)
@@ -118,7 +118,7 @@ def dashboard():
         pallets_dispatched = int((pallets_disp_rows[0][0] if pallets_disp_rows else 0) or 0)
         boxes_dispatched = int((pallets_disp_rows[0][1] if pallets_disp_rows else 0) or 0)
 
-        orders_today = frappe.db.count("Avocado Sales Invoice", {"created_at": [">=", today + " 00:00:00"]})
+        orders_today = frappe.db.count("Avocado Sales Invoice", {"creation": [">=", today + " 00:00:00"]})
 
         delivered_sum = 0.0
         exports_sum = 0.0
@@ -141,7 +141,7 @@ def dashboard():
                     SUM(CASE WHEN status='Dispatched' THEN 1 ELSE 0 END) AS disp,
                     SUM(CASE WHEN status='In Storage' THEN 1 ELSE 0 END) AS storage,
                     SUM(CASE WHEN status='Closed' THEN 1 ELSE 0 END) AS closed
-                   FROM `tabPallet Record` WHERE batch_id=%s""",
+                   FROM `tabPallet Record` WHERE harvest_delivery_note=%s""",
                 b.name,
                 as_dict=True
             )
@@ -240,12 +240,12 @@ def dashboard():
             assigned_line = frappe.db.get_value("Packing Line", {"current_size": ["in", [sz, z["label"]]], "status": "Active"}, "line_name") or ""
             size_stock.append({"size": sz, "label": z["label"], "pallets": pallets, "kg": round(kg, 2), "boxes": boxes_v, "assigned_line": assigned_line})
 
-        invoices = frappe.get_all("Avocado Sales Invoice", fields=["name", "invoice_no", "consignee", "truck", "size", "pallet_count", "total_boxes", "total_weight_kg", "status", "created_at"], order_by="created_at desc", limit_page_length=50)
+        invoices = frappe.get_all("Avocado Sales Invoice", fields=["name", "invoice_no", "customer", "container_no", "total_cartons", "net_kgs", "docstatus", "creation"], order_by="creation desc", limit_page_length=50)
         orders_due = []
         for inv in invoices:
-            cd = str(inv.created_at)[:10] if inv.created_at else ""
+            cd = str(inv.creation)[:10] if inv.creation else ""
             if in_period(cd):
-                orders_due.append({"invoice_no": inv.invoice_no, "consignee": inv.consignee, "truck": inv.truck, "size": inv.size, "pallets": inv.pallet_count, "boxes": inv.total_boxes, "kg": round(float(inv.total_weight_kg or 0), 2), "status": inv.status})
+                orders_due.append({"invoice_no": inv.invoice_no or inv.name, "consignee": inv.customer, "truck": inv.container_no, "size": "", "pallets": None, "boxes": inv.total_cartons, "kg": round(float(inv.net_kgs or 0), 2), "status": ("Draft", "Submitted", "Cancelled")[inv.docstatus or 0]})
 
         team_counts = {}
         for a in all_allocs:
