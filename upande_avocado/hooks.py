@@ -9,7 +9,8 @@ app_license = "mit"
 # Apps
 # ------------------
 
-# required_apps = []
+# Farm comes from upande_core; Item, Warehouse, Stock Entry, Sales Order, Delivery Note from ERPNext
+required_apps = ["erpnext", "upande_core"]
 
 # Each item in the list will be shown as an app in the apps page
 # add_to_apps_screen = [

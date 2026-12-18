@@ -4,13 +4,19 @@ Harvesting to dispatch of avocado
 
 ### Installation
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+Needs Frappe v16 with these apps installed first (declared in `hooks.py` `required_apps`):
+
+- **ERPNext v16**: items, warehouses, Stock Entry, Sales Order, Delivery Note, Sales Invoice
+- **upande_core** ([upandeltd/Upande-Core](https://github.com/upandeltd/Upande-Core)): the Farm doctype
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app upande_avocado
+bench get-app $URL_OF_THIS_REPO --branch master
+bench --site $SITE install-app upande_avocado
 ```
+
+The sticker tools page (`/avocado-stickers`) loads jsPDF and qrcode-generator from cdn.jsdelivr.net
+in the browser, so label printing needs internet access.
 
 ### Contributing
 
