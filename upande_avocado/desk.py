@@ -16,9 +16,11 @@ APP = "upande_avocado"
 LABEL = "Avocado"
 LINK = "/app/avocado-post-harvest"
 LOGO = "/assets/upande_avocado/images/upande-avocado-logo.svg"
-# the workspace sidebar's own "Link" desk icon, nested under the Avocado tile
+# Frappe's per-workspace "Link" desk icon: kept hidden so the tile opens the workspace directly
 SUB_AREAS = ["Avocado Post Harvest"]
 WORKSPACE = "Avocado Post Harvest"
+SIDEBAR = LABEL  # named like the tile: the sidebar header shows the tile's logo
+OLD_SIDEBAR = "Avocado Post Harvest"
 # saved layouts that have been given the tile once: a user who then removes it keeps it removed
 GIVEN_KEY = "upande_avocado_tile_given"
 
@@ -49,17 +51,20 @@ def ensure_desktop_icon():
 
 
 def _sub_area_icons(app_icon):
-	"""The sidebar header draws the logo of the visible desk icon named after the sidebar. Frappe makes
-	that "Link" icon for each workspace (its generation can abort, so it is made here if missing) and
-	nests it under the app's tile, so it shows in the header but not as a tile of its own."""
+	"""An App tile with child icons opens a popup instead of the workspace. Frappe makes a "Link" icon
+	for each workspace (and re-makes it when missing), so that icon is kept but hidden: hidden icons are
+	neither tiles nor children. The sidebar is named like the tile, so its header shows the tile's logo."""
 	for area in SUB_AREAS:
 		if not frappe.db.exists("Desktop Icon", {"label": area, "icon_type": "Link"}):
 			frappe.get_doc({"doctype": "Desktop Icon", "label": area, "icon_type": "Link", "link_type": "Workspace Sidebar",
-				"link_to": area, "app": APP, "logo_url": LOGO, "hidden": 0, "standard": 0, "icon": "leaf",
-				"parent_icon": app_icon.name}).insert(ignore_permissions=True, ignore_if_duplicate=True)
-	for name in frappe.get_all("Desktop Icon", filters={"icon_type": "Link", "link_to": ("in", SUB_AREAS)}, pluck="name"):
-		frappe.db.set_value("Desktop Icon", name, {"hidden": 0, "logo_url": LOGO, "parent_icon": app_icon.name},
+				"link_to": SIDEBAR, "app": APP, "logo_url": LOGO, "hidden": 1, "standard": 0, "icon": "leaf"}
+				).insert(ignore_permissions=True, ignore_if_duplicate=True)
+	for name in frappe.get_all("Desktop Icon", filters={"icon_type": "Link", "label": ("in", SUB_AREAS)}, pluck="name"):
+		frappe.db.set_value("Desktop Icon", name, {"hidden": 1, "parent_icon": None, "link_to": SIDEBAR},
 			update_modified=False)
+	# the sidebar used to be named after the workspace
+	if frappe.db.get_value("Workspace Sidebar", OLD_SIDEBAR, "app") == APP:
+		frappe.delete_doc("Workspace Sidebar", OLD_SIDEBAR, ignore_permissions=True, force=True)
 
 
 def _set_roles(parenttype, parent, roles):
@@ -85,11 +90,14 @@ def _icon():
 			# another app's "Avocado" icon: never take it over
 			frappe.log_error(title=f"Avocado: desk icon '{LABEL}' belongs to {icon.app}; avocado tile not set up")
 			return None
-		if icon.logo_url != LOGO or icon.link != LINK:
-			icon.db_set({"logo_url": LOGO, "link": LINK}, update_modified=False)
+		want = {"logo_url": LOGO, "link": LINK, "link_type": "Workspace Sidebar", "link_to": SIDEBAR}
+		if any(icon.get(k) != v for k, v in want.items()):
+			icon.db_set(want, update_modified=False)
 		return icon
 	icon = frappe.get_doc({
-		"doctype": "Desktop Icon", "label": LABEL, "icon_type": "App", "link_type": "External", "link": LINK,
+		# a sidebar link opens the workspace in place; an External link opens a new browser tab
+		"doctype": "Desktop Icon", "label": LABEL, "icon_type": "App", "link_type": "Workspace Sidebar",
+		"link_to": SIDEBAR, "link": LINK,
 		"app": APP, "logo_url": LOGO, "bg_color": "gray",
 		# not standard: a standard icon saved in developer mode is exported back into the app as JSON
 		"standard": 0, "hidden": 0,
@@ -124,8 +132,9 @@ def _add_to_saved_layouts(icon, roles):
 		user = row.user or row.name
 		allowed = user == "Administrator" or bool(roles & set(frappe.get_roles(user)))
 		mine = _find(layout, icon.label)
+		dropped = any([_remove_mine(layout, area) for area in SUB_AREAS])
 		if not allowed:
-			if not _remove_mine(layout, icon.label):
+			if not _remove_mine(layout, icon.label) and not dropped:
 				continue
 		elif mine is None:
 			if row.name in given:
@@ -134,9 +143,12 @@ def _add_to_saved_layouts(icon, roles):
 			given.add(row.name)
 		else:
 			given.add(row.name)
-			if mine.get("app") != APP or mine.get("logo_url") == LOGO:
+			fresh = {"logo_url": LOGO, "link_type": "Workspace Sidebar", "link_to": SIDEBAR, "link": LINK}
+			stale = mine.get("app") == APP and any(mine.get(k) != v for k, v in fresh.items())
+			if not stale and not dropped:
 				continue
-			mine["logo_url"] = LOGO
+			if mine.get("app") == APP:
+				mine.update(fresh)
 		frappe.db.set_value("Desktop Layout", row.name, "layout", json.dumps(layout), update_modified=False)
 		frappe.cache.hdel("desktop_icons", row.name)
 		frappe.cache.hdel("bootinfo", row.name)
